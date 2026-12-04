@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Boutique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Pakistani fashion label's site — quiet, confident, photo first. Admin: a calm, tidy work tool.
+   IDEA: the brand lookbook — white pages, black type, products carry the colour.
+   PICTURE: the owner's banner photo and product photos; a neutral typographic banner until they upload one.
+   COLOUR and TYPE: white, near-black ink, warm grey surfaces, one sale red; Jost throughout (owner asked for clean white in every theme).
+   LAYOUT: announcement bar, logo + category menu with type dropdowns, banner, category tiles, product grids; admin = sidebar + content + side drawers. */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#6b6b6b;--soft:#f5f4f2;--line:#e7e5e2;--sale:#b42318;--ok:#157347;--warn:#9a6700}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:500;letter-spacing:.02em;border-radius:2px}
+.btn.dark{background:var(--ink);color:#fff}.btn.sm{min-height:36px;padding:0 14px;font-size:14px}.btn.lite{border-color:var(--line)}.btn.red{color:var(--sale);border-color:var(--line)}.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:16px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 5px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.price{white-space:nowrap}.mute{color:var(--mute)}.hide{display:none!important}.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="Dresses, jewellery, watches and shoes for women and men. Cash on delivery and Easypaisa across Pakistan.">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.APP_SITE='store'</script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+</head>
+<body>
+
+<div id="store">
+<style>
+.ann{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:8px 16px;letter-spacing:.04em}
+.sh{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.sh-in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;min-height:68px}
+.brand{background:none;border:0;padding:0;font-size:24px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+.nav{display:flex;justify-content:center;gap:2px;flex-wrap:nowrap}
+.nv{position:relative}
+.nv>button{background:none;border:0;min-height:68px;padding:0 clamp(8px,1vw,14px);font-size:14px;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;font-weight:500;border-bottom:2px solid transparent}
+.nv>button.on,.nv:hover>button{border-color:var(--ink)}
+.dd{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px #0000001a;min-width:200px;padding:10px 0;display:none}
+.nv:hover .dd,.nv:focus-within .dd{display:block}
+.dd button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 20px;font-size:15px}.dd button:hover{background:var(--soft)}
+.tools{display:flex;gap:4px;align-items:center;grid-column:3;justify-self:end}
+.ib{background:none;border:0;min-width:44px;min-height:44px;display:inline-grid;place-items:center;position:relative}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+.badge{position:absolute;top:4px;right:2px;background:var(--ink);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.menu-btn{display:none}
+.sbar{border-top:1px solid var(--line);padding:12px 0}.sbar input{max-width:640px;display:block;margin:0 auto}
+.note{background:#fff6d6;color:#5c4400;padding:10px 16px;font-size:14px;text-align:center}
+@media(max-width:1280px){.nav{display:none}.menu-btn{display:inline-grid}.sh-in{grid-template-columns:auto 1fr auto;gap:8px}.brand{font-size:19px;letter-spacing:.12em;justify-self:center}}
+</style>
+<div class="ann" id="ann">Cash on delivery and Easypaisa available</div>
+<header class="sh">
+  <div class="wrap sh-in">
+    <div style="display:flex;align-items:center"><button class="ib menu-btn" data-act="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <button class="brand" data-act="home" id="brand">My Boutique</button></div>
+    <nav class="nav" id="nav" aria-label="Categories"></nav>
+    <div class="tools">
+      <button class="ib" data-act="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button class="ib" data-act="cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge hide" id="bagCount">0</span></button>
+    </div>
+  </div>
+  <div class="sbar hide" id="sbar"><div class="wrap"><input id="q" type="search" placeholder="Search for products" aria-label="Search"></div></div>
+</header>
+<div class="note hide" id="note"></div>
+
+<style>
+.hero{position:relative;background:var(--soft);min-height:clamp(340px,52vw,560px);display:grid;align-items:center;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .wrap{position:relative;width:100%}
+.hero-t{max-width:560px;padding:40px 0}
+.hero.photo .hero-t{color:#fff;text-shadow:0 1px 18px #0006}
+.hero h1{font-size:clamp(38px,5.4vw,64px);font-weight:300;letter-spacing:-.01em;margin-bottom:14px}
+.hero p{font-size:18px;margin:0 0 26px;max-width:42ch}
+.hero.photo .btn{border-color:#fff}
+.hero.plain{min-height:clamp(300px,36vw,440px);text-align:center;background:linear-gradient(180deg,#f6f4f1,#eeeae5)}
+.hero.plain .hero-t{margin:0 auto}.hero.plain p{margin-inline:auto}
+.hero.plain h1{font-size:clamp(40px,6vw,76px);letter-spacing:.02em}
+.sec{padding-block:clamp(40px,5vw,72px)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(24px,2.6vw,32px);font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.tile{background:none;border:0;padding:0;text-align:center}
+.tile .im{aspect-ratio:3/4;background:var(--soft);overflow:hidden;display:grid;place-items:center;margin-bottom:12px}
+.tile .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.tile:hover .im img{transform:scale(1.04)}
+.tile .im span{font-size:clamp(20px,2vw,26px);font-weight:300;color:#8a847d}
+.tile b{font-weight:500;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:640px){.tiles{grid-auto-flow:column;grid-auto-columns:42%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.tile{scroll-snap-align:start}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 18px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}}
+.card{background:none;border:0;padding:0;text-align:left;display:block;width:100%}
+.card .im{position:relative;aspect-ratio:3/4;background:var(--soft);overflow:hidden;margin-bottom:10px}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.card:hover .im img{transform:scale(1.04)}
+.noimg{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:8px;color:#a8a29b;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.noimg svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.2}
+.flag{position:absolute;top:10px;left:10px;background:var(--sale);color:#fff;font-size:12px;padding:3px 8px;font-weight:500}
+.flag.out{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.flag.new{left:auto;right:10px;background:var(--ink)}
+.types.gsel button{border-radius:20px}
+.card .nm{font-size:15px;line-height:1.35;margin-bottom:4px}.card .ct{font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.pr b{font-weight:500}.pr .was{color:var(--mute);text-decoration:line-through;margin-left:8px;font-size:14px}.pr .now{color:var(--sale)}
+.perks{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.perks div{padding:26px 16px;text-align:center;font-size:15px}.perks b{display:block;font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:13px;margin-bottom:4px}
+.perks div+div{border-left:1px solid var(--line)}
+@media(max-width:640px){.perks{grid-template-columns:1fr}.perks div+div{border-left:0;border-top:1px solid var(--line)}}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:10px}.crumb button{background:none;border:0;padding:0;color:inherit;text-decoration:underline}
+.ptitle{font-size:clamp(30px,3.6vw,44px);font-weight:300;letter-spacing:.04em;text-transform:uppercase}
+.types{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
+.types button{background:#fff;border:1px solid var(--line);min-height:40px;padding:0 16px;font-size:14px;border-radius:20px}
+.types button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:26px;font-size:14px}
+.tbar select{width:auto;border:0;min-height:40px}
+.empty{padding:56px 20px;text-align:center;color:var(--mute);background:var(--soft)}
+.samp{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<main id="sv"></main>
+
+<style>
+.ft{background:var(--soft);margin-top:40px;padding:48px 0 28px;font-size:15px}
+.ft-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+.ft h3{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.ft p{margin:0 0 6px}.ft a{color:inherit}.ft .bot{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-size:13px;color:var(--mute)}
+.ft .lk{display:block;background:none;border:0;padding:3px 0;text-align:left}
+</style>
+<footer class="ft"><div class="wrap">
+  <div class="ft-g">
+    <div><h3 id="ftName">My Boutique</h3><p class="mute" id="ftTag"></p></div>
+    <div><h3>Shop</h3><div id="ftCats"></div></div>
+    <div><h3>Payment</h3><p>Cash on delivery</p><p>Easypaisa (enter your Transaction ID at checkout)</p></div>
+    <div><h3>Customer care</h3><p id="ftWa" class="mute">WhatsApp number not added yet.</p><button class="lk link" data-act="myOrders">Track my orders</button></div>
+  </div>
+  <div class="bot" id="ftBot"></div>
+</div></footer>
+</div>
+
+<div id="gate" class="hide"></div>
+<div id="admin" class="hide"><aside id="side"></aside><section id="av"></section></div>
+<style>
+.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:12px;padding:3px 10px;white-space:nowrap}
+.pill.Pending{background:#fff4d6;color:#7a4b00}.pill.Confirmed{background:#e4ecff;color:#1d3f8a}.pill.Shipped{background:#efe6ff;color:#4b1d8a}.pill.Delivered{background:#dcf3e6;color:#0f5a35}.pill.Cancelled{background:#fde4e1;color:#8a1d16}.pill.paid{background:#dcf3e6;color:#0f5a35}.pill.unpaid{background:#f1f0ee;color:#555}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:#0006;z-index:50;display:flex;justify-content:flex-end}
+.scrim.mid{justify-content:center;align-items:center;padding:16px}
+.drawer{background:#fff;width:min(480px,100%);height:100%;display:flex;flex-direction:column}
+.drawer.wide{width:min(640px,100%)}
+.scrim.mid .drawer{height:auto;max-height:94vh;width:min(1000px,100%)}
+.scrim.mid .drawer.narrow{width:min(440px,100%)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}.dh h2{font-size:20px;font-weight:500;margin-right:auto}
+.db{padding:20px;overflow:auto;flex:1}.df{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.x{background:none;border:0;min-width:44px;min-height:44px;font-size:26px;line-height:1}
+.bl{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.bl>.th{width:100%;height:auto;aspect-ratio:3/4}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);margin-top:8px}.qty button{background:none;border:0;min-width:36px;min-height:36px;font-size:17px}.qty span{min-width:26px;text-align:center}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}.tot .g{font-weight:600;font-size:17px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.pv{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){.pv{grid-template-columns:1fr}}
+.gal .main{aspect-ratio:3/4;background:var(--soft);overflow:hidden}.gal .main img{width:100%;height:100%;object-fit:cover}
+.gal .thumbs{display:flex;gap:8px;margin-top:8px}.gal .thumbs button{width:64px;aspect-ratio:3/4;padding:0;border:1px solid var(--line);background:var(--soft);overflow:hidden}.gal .thumbs button.on{border-color:var(--ink)}.gal .thumbs img{width:100%;height:100%;object-fit:cover}
+.pv h1{font-size:clamp(24px,2.6vw,32px);font-weight:400;margin:6px 0 10px}
+.pv .pr{font-size:20px;margin-bottom:18px}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt button{min-width:48px;min-height:44px;padding:0 14px;background:#fff;border:1px solid var(--line);font-size:15px}
+.opt button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.desc{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;color:#333;white-space:pre-line}
+.co{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(24px,4vw,60px);align-items:start}
+.co h2{font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 4px}.co h2:first-child{margin-top:0}
+.co .sum{background:var(--soft);padding:22px;position:sticky;top:90px}
+@media(max-width:860px){.co{grid-template-columns:1fr}.co .sum{position:static;order:-1}}
+.pay{display:grid;gap:8px}.pay label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:14px;margin:0;font-weight:400;cursor:pointer}
+.pay label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.pay input{width:18px;min-height:18px;margin-top:4px;accent-color:#111}
+.ep{background:#fff;border:1px dashed #bbb;padding:14px;margin-top:10px;font-size:15px}
+.done{max-width:620px;margin:0 auto;text-align:center;padding:60px 0}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#dcf3e6;color:var(--ok);display:grid;place-items:center;margin:0 auto 18px;font-size:30px}
+.mnav button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+.mnav .sub{padding-left:16px;text-transform:none;letter-spacing:0;color:var(--mute);font-size:15px;padding-block:10px}
+.drop{border:1px dashed #c9c6c2;border-radius:8px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ph{position:relative;width:78px;height:104px;background:var(--soft);border-radius:4px;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:#fffe;font-size:16px;line-height:1}
+.ph small{position:absolute;left:0;right:0;bottom:0;background:#111c;color:#fff;font-size:11px;text-align:center;padding:2px}
+.upl{width:78px;height:104px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);cursor:pointer;position:relative;background:#fff}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.step{display:flex;gap:6px;flex-wrap:wrap}.step button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:19px;font-size:14px}.step button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;font-size:15px}.kv span{color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;z-index:70;max-width:92vw;font-size:15px;border-radius:4px;animation:toastIn .35s cubic-bezier(.2,.8,.2,1)}
+/* motion */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.45)}}
+@keyframes heroZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.pg .hero-t>*{animation:fadeUp .9s cubic-bezier(.2,.7,.2,1) both}.pg .hero-t>*:nth-child(2){animation-delay:.15s}.pg .hero-t>*:nth-child(3){animation-delay:.3s}
+.pg .hero.photo>img{animation:heroZoom 10s ease-out both}
+.scrim:not(.hide){animation:fadeIn .25s ease}
+.scrim:not(.hide):not(.mid) .drawer{animation:slideIn .4s cubic-bezier(.2,.8,.2,1)}
+.scrim.mid:not(.hide) .drawer{animation:popIn .4s cubic-bezier(.2,.8,.2,1)}
+.badge.bump{animation:bump .45s ease}
+.card .im img.alt{position:absolute;inset:0;opacity:0;transition:opacity .5s ease,transform .5s}.card:hover .im img.alt{opacity:1}
+.card .im::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.2,1)}.card:hover .im::after{transform:scaleX(1)}
+.btn{transition:background .2s,color .2s,transform .15s}.btn:active{transform:scale(.97)}.btn.dark:hover{background:#333}
+.nv .dd{animation:fadeUp .25s ease both}
+.ann{background:linear-gradient(90deg,#111 30%,#3a3a3a 50%,#111 70%);background-size:200% 100%;animation:shine 6s linear infinite}
+#av.anim .kpi,#av.anim .box,#av.anim .paper{animation:fadeUp .55s cubic-bezier(.2,.7,.2,1) both}
+#av.anim .kpi:nth-child(2){animation-delay:.06s}#av.anim .kpi:nth-child(3){animation-delay:.12s}#av.anim .kpi:nth-child(4){animation-delay:.18s}
+/* filters */
+.fbtn{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--ink);min-height:40px;padding:0 16px;font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.fbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.fbtn b{background:var(--ink);color:#fff;border-radius:10px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px;padding:0 5px}
+.tbar .tcount{margin-right:auto;margin-left:14px;color:var(--mute)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-12px 0 22px}.fchips button:not(.link){background:var(--soft);border:1px solid var(--line);border-radius:18px;min-height:34px;padding:0 12px;font-size:14px}.fchips button span{margin-left:4px;color:var(--mute)}
+.fdraw h3{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:22px 0 10px}.fdraw h3:first-child{margin-top:0}
+.frow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px}.frow span{color:var(--mute);font-size:14px}
+.fchk{display:flex;align-items:center;gap:10px;margin:0;font-weight:400;font-size:15px;min-height:40px;cursor:pointer}.fchk input{width:20px;min-height:20px;accent-color:#111}
+.filt select.fon{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.box-h select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+@media(max-width:600px){.tbar{flex-wrap:wrap}.tbar .tcount{margin-left:8px}}
+/* visitors */
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px;padding:6px 0}.hb i{grid-column:1/-1}
+.hb i{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;display:block}.hb i b{display:block;height:100%;background:var(--ink);border-radius:5px}
+.hb em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:13px}
+#av.anim .hb i b{animation:growx .8s cubic-bezier(.2,.7,.2,1) both}@keyframes growx{from{width:0}}
+.samp-n{background:#fff6d6;color:#5c4400;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+/* AI + SEO */
+.aibox{margin-top:18px;border:1px solid #e9d8a6;background:linear-gradient(135deg,#fffaf0,#fff5f8);border-radius:10px;padding:14px 16px}
+.ai-h{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ai-h b{font-weight:600}
+.aimsg{font-size:14px;margin-top:8px;min-height:0}.aimsg:empty{display:none}.aimsg.ok{color:var(--ok)}.aimsg.bad{color:var(--sale)}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+textarea.flash,input.flash{animation:flash 1.4s ease}@keyframes flash{0%{background:#fff3c4}100%{background:#fff}}
+.seobox{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fcfcfb}
+.seo-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.seo-h b{font-weight:600}
+.gprev{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;font-family:Arial,sans-serif}
+.gprev .gu{font-size:12px;color:#4d5156;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gprev .gt{color:#1a0dab;font-size:19px;line-height:1.3;margin:3px 0}.gprev .gd{color:#4d5156;font-size:14px;line-height:1.45}
+.cc{float:right;font-weight:400;color:var(--mute);font-size:13px}
+.chk2{display:grid;gap:4px;margin-top:12px;font-size:14px}.chk2 div{display:flex;gap:8px;align-items:center}.chk2 i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}.chk2 i.y{background:var(--ok);border-color:var(--ok);color:#fff}
+/* variants + media */
+.opt button{transition:border-color .2s,box-shadow .2s}
+.opt button.x{color:#a9a49e;background:linear-gradient(to top right,transparent calc(50% - .8px),#b9b4ae calc(50% - .8px),#b9b4ae calc(50% + .8px),transparent calc(50% + .8px)),#fff}
+.opt button:disabled{cursor:not-allowed}
+.gal .main video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.gal .thumbs{overflow-x:auto;padding-bottom:4px}.gal .thumbs button{flex:none;position:relative}.gal .thumbs video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;text-shadow:0 1px 6px #000c;pointer-events:none}
+.ph video{width:100%;height:100%;object-fit:cover}
+.ph .vtag{position:absolute;top:3px;left:3px;background:#111c;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px}
+.ph .mv{position:absolute;left:3px;right:3px;bottom:3px;display:flex;justify-content:space-between}
+.ph .mv button{position:static;width:26px;height:26px;border-radius:50%;border:0;background:#fffe;font-size:16px;line-height:1}.ph .mv button:disabled{opacity:.3}
+.sgrid-w{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.sgrid{width:auto;min-width:100%}.sgrid th,.sgrid td{padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;text-transform:none;letter-spacing:0;text-align:center}
+.sgrid tr:last-child th,.sgrid tr:last-child td{border-bottom:0}
+.sgrid thead th{background:#fbfbfa;color:var(--ink);font-weight:500}.sgrid tbody th{text-align:left;font-weight:500;background:#fbfbfa;white-space:nowrap;color:var(--ink);font-size:15px}
+.sgrid input{width:74px;min-height:38px;padding:6px;text-align:center}.sgrid .rowt{font-weight:500;color:var(--mute)}
+/* stars + reviews */
+.stars{position:relative;display:inline-block;line-height:0;vertical-align:-2px;flex:none}
+.stars .s0{color:#dedad5;display:inline-flex}.stars .s1{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#c9a227;display:inline-flex}
+.stars svg{width:14px;height:14px;flex:none}.stars.lg svg{width:20px;height:20px}
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:2px 0 4px}
+.rline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:-2px 0 12px}
+.revs{border-top:1px solid var(--line);margin-top:30px;padding-top:24px}
+.revs .rh{font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.rbig{display:grid;grid-template-columns:auto minmax(0,320px);gap:28px;align-items:center;margin-bottom:18px}
+.rbig .avg{font-size:46px;font-weight:300;line-height:1;margin-bottom:6px}
+.dist{display:grid;gap:5px}.dist div{display:grid;grid-template-columns:30px 1fr 24px;gap:8px;align-items:center;font-size:13px}
+.dist i{height:6px;background:var(--soft);display:block;position:relative;overflow:hidden}.dist i b{position:absolute;inset:0 auto 0 0;background:#c9a227;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.rform{background:var(--soft);padding:16px 18px;margin:6px 0 10px}.rform textarea,.rform input{background:#fff}
+.pick{display:flex;gap:2px}.pick button{background:none;border:0;min-width:42px;min-height:42px;color:#cfcbc6;padding:0;transition:transform .15s,color .15s}.pick button:hover{transform:scale(1.15)}.pick button.on{color:#c9a227}.pick svg{width:28px;height:28px}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+@media(max-width:560px){.rbig{grid-template-columns:1fr}}
+/* report */
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 14px 40px #0000000f;max-width:980px;margin:0 auto;padding:clamp(18px,4vw,48px)}
+.paper>header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap}
+.paper h2{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:30px 0 10px}
+.sumg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.sumg div{background:#fff;padding:12px 14px}.sumg span{font-size:13px;color:var(--mute)}.sumg b{display:block;font-size:clamp(17px,2vw,21px);font-weight:500}
+@media(max-width:700px){.sumg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rt{border:1px solid var(--line)}.rt th,.rt td{padding:8px 10px;font-size:14px}.rt tfoot td{font-weight:600;border-top:2px solid var(--ink);background:#fbfbfa}
+.chart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.chart .yl{display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--mute);text-align:right;height:170px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--ink);border-left:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 41px,#f0efed 41px 42px)}
+.bars div{flex:1;background:var(--ink);min-height:0;transform-origin:bottom}
+#av.anim .bars div{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.bars div:hover{background:#c9a227}
+.xl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:0;grid-column:2}
+</style>
+<div id="scrim" class="scrim hide"><div class="drawer" id="drawer" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'Rs '+Math.round(+n||0).toLocaleString('en-PK');
+const okId=id=>typeof id==='string'&&(/^[A-Za-z0-9_-]{8,80}$/.test(id)||(id.length<1200&&/^https:\/\/[^\s"'<>()\\]+$/.test(id)));
+const blob=id=>!okId(id)?'':/^https:/.test(id)?id:'/_blob/'+id;
+const HANGER='<svg viewBox="0 0 48 48"><path d="M24 14a4 4 0 1 1 4-4M24 14v4L6 32h36L24 18"/></svg>';
+const I={dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+ ord:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ prod:'<svg viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 15h18l-9-7"/></svg>',
+ cat:'<svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
+ shop:'<svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ seo:'<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m20 20-5.5-5.5M7.5 10.5l2 2 3.5-4"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>',
+ rep:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg>'};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.8 3.2 1.3-6.5-4.9-4.5 6.6-.8z"/></svg>';
+const DEF={name:(window.APP_CONFIG||{}).storeName||'My Boutique',tagline:'Jewellery, watches, dresses, shoes and more, delivered across Pakistan.',ann:'Cash on delivery and Easypaisa available',heroTitle:'The New Collection',heroText:'Dresses, jewellery, watches and shoes, picked for every occasion.',heroImg:'',epNumber:'',epTitle:'',whatsapp:'',fee:250,freeOver:5000};
+const STATUSES=['Pending','Confirmed','Shipped','Delivered','Cancelled'];
+const S={set:{...DEF},cats:[],prods:[],custs:[],cart:[],sv:'home',cat:'',sub:'',q:'',sort:'new',last:null,
+ mode:'store',ap:'dash',of:'all',oq:'',pq:'',pcat:'',selCat:'',admin:false,gender:'',pfor:'',db:null,uid:null,assets:null,loaded:false,revDocs:[],rp:'month',rFrom:'',rTo:'',dl:null,aAnim:false};
+try{S.cart=JSON.parse(localStorage.getItem('bag')||'[]')}catch(e){}
+const saveCart=()=>{try{localStorage.setItem('bag',JSON.stringify(S.cart))}catch(e){}};
+let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tT);tT=setTimeout(()=>t.classList.add('hide'),3000)};
+
+const byOrder=(a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(b.name);
+const mains=()=>S.cats.filter(c=>!c.parent).sort(byOrder);
+const subsOf=id=>S.cats.filter(c=>c.parent===id).sort(byOrder);
+const catById=id=>S.cats.find(c=>c.id===id);
+const inCat=(p,id)=>p.cat===id||catById(p.cat)?.parent===id;
+const catPath=p=>{const c=catById(p.cat);if(!c)return'Uncategorised';const m=c.parent?catById(c.parent):null;return m?m.name+' / '+c.name:c.name};
+const mediaOf=p=>Array.isArray(p.media)?p.media.filter(m=>m&&okId(m.id)).map(m=>({id:m.id,type:m.type==='video'?'video':'img'})):(Array.isArray(p.imgs)&&p.imgs.length?p.imgs:(p.img?[p.img]:[])).filter(okId).map(id=>({id,type:'img'}));
+const thumbOf=p=>okId(p.thumb)?p.thumb:(mediaOf(p).find(m=>m.type==='img')?.id||'');
+const imgs=p=>[...new Set([thumbOf(p),...mediaOf(p).filter(m=>m.type==='img').map(m=>m.id)].filter(Boolean))];
+const gItems=p=>{const t=thumbOf(p),m=mediaOf(p);return t?[{id:t,type:'img'},...m.filter(x=>x.id!==t)]:m};
+const galMain=x=>x.type==='video'?`<video src="${blob(x.id)}" controls playsinline preload="metadata"></video>`:`<img src="${blob(x.id)}" alt="">`;
+const szs=p=>(p.sizes||[]).filter(Boolean),cls=p=>(p.colors||[]).filter(Boolean);
+const hasV=p=>!!p.vstock&&typeof p.vstock==='object'&&Object.keys(p.vstock).length>0;
+const vk=(s,c)=>(s||'')+'|'+(c||'');
+const vStock=(p,s,c)=>hasV(p)?Math.max(0,Math.round(+p.vstock[vk(s,c)]||0)):Math.max(0,+p.stock||0);
+const colorStock=(p,c)=>{const z=szs(p);return z.length?z.reduce((a,s)=>a+vStock(p,s,c),0):vStock(p,'',c)};
+const outList=p=>{if(!hasV(p))return[];const z=szs(p).length?szs(p):[''],c=cls(p).length?cls(p):[''];return z.flatMap(s=>c.filter(x=>vStock(p,s,x)<=0).map(x=>[s,x].filter(Boolean).join('/')))};
+const price=p=>+p.sale>0&&+p.sale<+p.price?+p.sale:+p.price;
+const onSale=p=>price(p)<+p.price;
+const live=()=>S.prods.filter(p=>p.active!==false);
+const isNew=p=>p.newArrival===true;
+const GENDERS=['Women','Men','Kids','Unisex'];
+const forOf=p=>GENDERS.includes(p.for)?p.for:'';
+const forMatch=(p,g)=>!g||forOf(p)===g||((forOf(p)==='Unisex'||!forOf(p))&&(g==='Women'||g==='Men'));
+const gsWith=L=>GENDERS.filter(g=>g!=='Unisex'&&L.some(p=>forOf(p)===g||(g!=='Kids'&&(forOf(p)==='Unisex'))));
+const catPathF=p=>(forOf(p)?forOf(p)+' · ':'')+catPath(p);
+const delivery=sub=>sub<=0?0:(+S.set.freeOver>0&&sub>=+S.set.freeOver?0:+S.set.fee||0);
+const waNum=n=>{let d=String(n).replace(/\D/g,'');if(d.startsWith('0'))d='92'+d.slice(1);return d};
+const picOf=(p,alt)=>{const i=imgs(p)[0];return i?`<img src="${blob(i)}" alt="${esc(alt??(p.alt||p.name))}" loading="lazy">`:`<div class="noimg">${HANGER}<span>Photo coming soon</span></div>`};
+const thumb=p=>{const i=imgs(p)[0];return`<div class="th">${i?`<img src="${blob(i)}" alt="">`:HANGER}</div>`};
+const prHtml=p=>onSale(p)?`<b class="now price">${rs(price(p))}</b><span class="was price">${rs(p.price)}</span>`:`<b class="price">${rs(p.price)}</b>`;
+
+/* ================= STORE ================= */
+function renderChrome(){
+ const s=S.set,nm=s.name||DEF.name;
+ $('#brand').textContent=nm;$('#ftName').textContent=nm;$('#ftTag').textContent=s.tagline||'';document.title=S.mode==='admin'?nm+' · Admin':nm;
+ const fo=+s.freeOver>0?`Free delivery on orders over ${rs(s.freeOver)}`:'';
+ $('#ann').textContent=s.ann||[fo,'Cash on delivery and Easypaisa'].filter(Boolean).join('  ·  ');
+ $('#ftWa').innerHTML=s.whatsapp?`WhatsApp: <a href="https://wa.me/${esc(waNum(s.whatsapp))}">${esc(s.whatsapp)}</a>`:'WhatsApp number not added yet.';
+ $('#ftBot').textContent='© '+new Date().getFullYear()+' '+nm;
+ const n=lines().reduce((a,i)=>a+i.qty,0);$('#bagCount').textContent=n;$('#bagCount').classList.toggle('hide',!n);
+ const ms=mains();
+ const hasNew=live().some(isNew),gNav=gsWith(live());
+ $('#nav').innerHTML=(hasNew?`<div class="nv"><button data-act="newin" class="${S.sv==='cat'&&S.newOnly?'on':''}">New In</button></div>`:'')+gNav.map(g=>`<div class="nv"><button data-act="gpage" data-id="${g}" class="${S.sv==='cat'&&S.gender===g&&!S.cat?'on':''}">${g}</button></div>`).join('')+ms.map(m=>{const ss=subsOf(m.id);return`<div class="nv"><button data-act="cat" data-id="${esc(m.id)}" class="${S.sv==='cat'&&S.cat===m.id?'on':''}">${esc(m.name)}</button>${ss.length?`<div class="dd"><button data-act="cat" data-id="${esc(m.id)}">All ${esc(m.name)}</button>${ss.map(x=>`<button data-act="sub" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:''}</div>`}).join('');
+ $('#ftCats').innerHTML=ms.map(m=>`<button class="lk" data-act="cat" data-id="${esc(m.id)}">${esc(m.name)}</button>`).join('');
+}
+const card=p=>{const r=rating(p.id),alt=imgs(p)[1];return`<button class="card" data-act="prod" data-id="${esc(p.id)}"><div class="im">${picOf(p)}${alt?`<img class="alt" src="${blob(alt)}" alt="" loading="lazy">`:''}${(+p.stock||0)<=0?'<span class="flag out">Sold out</span>':onSale(p)?`<span class="flag">-${Math.round(100-price(p)/p.price*100)}%</span>`:''}${isNew(p)&&(+p.stock||0)>0?'<span class="flag new">New</span>':''}</div>
+ <div class="ct">${esc(catPathF(p))}</div><div class="nm">${esc(p.name)}</div>${r.n?`<div class="rate">${stars(r.avg)}<span>(${r.n})</span></div>`:''}<div class="pr">${prHtml(p)}</div></button>`};
+const grid=list=>list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${S.loaded?'No products here yet.':'Loading products…'}</div>`;
+const newest=(a,b)=>(b.created||0)-(a.created||0);
+
+function viewHome(){
+ const s=S.set,ms=mains(),L=live(),photo=okId(s.heroImg);
+ const sampleNote=false&&S.prods.some(p=>String(p.id).startsWith('sample-'))?'<p class="samp">Sample products are showing. Replace them in Admin › Products.</p>':'';
+ return`<section class="hero ${photo?'photo':'plain'}">${photo?`<img src="${blob(s.heroImg)}" alt="">`:''}
+  <div class="wrap"><div class="hero-t"><h1>${esc(s.heroTitle||DEF.heroTitle)}</h1><p>${esc(s.heroText||'')}</p><button class="btn dark" data-act="all">Shop now</button></div></div></section>
+ <section class="sec"><div class="wrap"><div class="sec-h"><h2>Shop by category</h2></div>
+  <div class="tiles">${ms.length?ms.map(m=>{const p=L.find(x=>inCat(x,m.id)&&imgs(x).length);const im=okId(m.img)?blob(m.img):(p?blob(imgs(p)[0]):'');
+   return`<button class="tile" data-act="cat" data-id="${esc(m.id)}"><div class="im">${im?`<img src="${im}" alt="" loading="lazy">`:`<span>${esc(m.name)}</span>`}</div>${im?`<b>${esc(m.name)}</b>`:`<b class="mute" style="font-weight:400;letter-spacing:.04em;text-transform:none">Shop now</b>`}</button>`}).join(''):`<div class="empty">${S.loaded?'No categories yet.':'Loading…'}</div>`}</div></div></section>
+ ${L.some(isNew)?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><h2>New arrivals</h2><button class="link" data-act="newin">View all</button></div>${grid(L.filter(isNew).sort(newest).slice(0,8))}</div></section>`:''}
+ <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><h2>${L.some(isNew)?'More to shop':'Our products'}</h2><button class="link" data-act="all">View all</button></div>${grid(L.filter(p=>!isNew(p)).sort(newest).slice(0,8))}${sampleNote}</div></section>
+ ${L.some(onSale)?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><h2>On sale</h2></div>${grid(L.filter(onSale).slice(0,8))}</div></section>`:''}
+ <div class="wrap"><div class="perks"><div><b>Cash on delivery</b>Pay when your parcel arrives</div><div><b>Easypaisa</b>Send and enter your Transaction ID</div><div><b>Nationwide delivery</b>${+s.freeOver>0?'Free over '+rs(s.freeOver):'Delivered to your door'}</div></div></div>`;
+}
+const PRICES=[['u2','Under Rs 2,000',0,2000],['2-5','Rs 2,000 to 5,000',2000,5000],['5-10','Rs 5,000 to 10,000',5000,10000],['10+','Over Rs 10,000',10000,1e12]];
+const SORTS={new:newest,lo:(a,b)=>price(a)-price(b),hi:(a,b)=>price(b)-price(a),rate:(a,b)=>rating(b.id).avg-rating(a.id).avg||rating(b.id).n-rating(a.id).n,disc:(a,b)=>(1-price(b)/(+b.price||1))-(1-price(a)/(+a.price||1))||newest(a,b)};
+function fChips(){const f=S.f||{},c=[];
+ if(f.price){const P=PRICES.find(x=>x[0]===f.price);if(P)c.push(['price:',P[1]])}
+ if(f.min||f.max)c.push(['minmax:',`Rs ${f.min||0} to ${f.max||'any'}`]);
+ (f.sizes||[]).forEach(s=>c.push(['sizes:'+s,'Size '+s]));(f.colors||[]).forEach(s=>c.push(['colors:'+s,s]));
+ if(f.stock)c.push(['stock:','In stock']);if(f.sale)c.push(['sale:','On sale']);if(f.isnew)c.push(['isnew:','New arrivals']);if(f.rating)c.push(['rating:',f.rating+'★ and up']);return c}
+function applyF(L){const f=S.f||{};
+ return L.filter(p=>{const pr=price(p);
+  if(f.price){const P=PRICES.find(x=>x[0]===f.price);if(P&&(pr<P[2]||pr>=P[3]))return false}
+  if(f.min&&pr<+f.min)return false;if(f.max&&pr>+f.max)return false;
+  const zs=f.sizes||[],cs=f.colors||[];
+  if(zs.length&&!szs(p).some(s=>zs.includes(s)))return false;if(cs.length&&!cls(p).some(c=>cs.includes(c)))return false;
+  if(f.stock){const Z=zs.length?szs(p).filter(s=>zs.includes(s)):(szs(p).length?szs(p):['']),C=cs.length?cls(p).filter(c=>cs.includes(c)):(cls(p).length?cls(p):['']);if(!Z.some(s=>C.some(c=>vStock(p,s,c)>0)))return false}
+  if(f.sale&&!onSale(p))return false;if(f.isnew&&!isNew(p))return false;if(f.rating&&rating(p.id).avg<f.rating)return false;return true})}
+function filtersBody(){const f=S.f||{},fb=S._fb||live(),zs=[...new Set(fb.flatMap(szs))],cs=[...new Set(fb.flatMap(cls))];
+ const b=(act,k,v,on,t)=>`<button data-act="${act}" data-k="${k}" data-v="${esc(v)}" class="${on?'on':''}" aria-pressed="${!!on}">${esc(t)}</button>`;
+ return`<h3>Price</h3><div class="opt">${PRICES.map(([k,t])=>b('fset','price',k,f.price===k,t)).join('')}</div>
+ <div class="frow"><input id="fMin" type="number" min="0" inputmode="numeric" placeholder="Min Rs" aria-label="Minimum price" value="${esc(f.min||'')}"><span>to</span><input id="fMax" type="number" min="0" inputmode="numeric" placeholder="Max Rs" aria-label="Maximum price" value="${esc(f.max||'')}"></div>
+ ${zs.length?`<h3>Size</h3><div class="opt">${zs.map(s=>b('ftog','sizes',s,(f.sizes||[]).includes(s),s)).join('')}</div>`:''}
+ ${cs.length?`<h3>Colour</h3><div class="opt">${cs.map(s=>b('ftog','colors',s,(f.colors||[]).includes(s),s)).join('')}</div>`:''}
+ <h3>Show only</h3>${[['stock','In stock'],['sale','On sale'],['isnew','New arrivals']].map(([k,t])=>`<label class="fchk"><input type="checkbox" data-fk="${k}" ${f[k]?'checked':''}> ${t}</label>`).join('')}
+ <h3>Rating</h3><div class="opt">${[[0,'Any'],[4,'4★ and up'],[3,'3★ and up']].map(([v,t])=>b('fset','rating',v,(+f.rating||0)===v,t)).join('')}</div>`}
+function openFilters(){S.f=S.f||{};openD(`${dh('Filter')}<div class="db fdraw" id="fdraw">${filtersBody()}</div><div class="df" style="grid-template-columns:auto 1fr"><button class="btn" data-act="fclear">Clear all</button><button class="btn dark" data-act="close" id="fShow"></button></div>`,{nofocus:true});fCount()}
+function fCount(){const b=$('#fShow');if(b){const n=applyF(S._fb||live()).length;b.textContent=n?`Show ${n} product${n===1?'':'s'}`:'No products match'}}
+function refreshF(body){renderStore();const d=$('#fdraw');if(d&&body){const sc=d.scrollTop;d.innerHTML=filtersBody();d.scrollTop=sc}fCount()}
+function viewCat(){
+ const m=catById(S.cat);let L=live();let title='All products',crumb='';
+ if(S.q){L=L.filter(p=>(p.name+' '+(p.desc||'')+' '+catPath(p)).toLowerCase().includes(S.q.toLowerCase()));title='Search: '+S.q}
+ else if(S.newOnly){L=L.filter(isNew);title='New arrivals';crumb='<button data-act="home">Home</button> / New arrivals'}
+ else if(m){L=L.filter(p=>inCat(p,m.id));if(S.sub)L=L.filter(p=>p.cat===S.sub);title=m.name;crumb=`<button data-act="home">Home</button> / ${esc(m.name)}${S.sub?' / '+esc(catById(S.sub)?.name):''}`}
+ const base=L,g=S.gender,gOpts=gsWith(base);
+ if(g){L=L.filter(p=>forMatch(p,g));if(!m&&!S.q&&!S.newOnly){title=g;crumb=`<button data-act="home">Home</button> / ${esc(g)}`}else title=g+' · '+title}
+ const gCats=g&&!m&&!S.q&&!S.newOnly?mains().filter(c=>live().some(p=>inCat(p,c.id)&&forMatch(p,g))):[];
+  S._fb=L;L=applyF(L);L.sort(SORTS[S.sort]||newest);
+ const ss=m&&!S.q?subsOf(m.id):[],chips=fChips();
+ return`<div class="wrap sec"><div class="crumb">${crumb||'<button data-act="home">Home</button>'}</div><h1 class="ptitle">${esc(title)}</h1>
+  ${gCats.length?`<div class="types"><button class="on">All ${esc(g)}</button>${gCats.map(c=>`<button data-act="gcat" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`:''}
+  ${(m||S.newOnly||S.q||!g)&&gOpts.length>1?`<div class="types gsel"><span class="mute" style="font-size:14px;align-self:center;margin-right:4px">Shop for</span><button data-act="gsel" data-id="" class="${!g?'on':''}">Everyone</button>${gOpts.map(x=>`<button data-act="gsel" data-id="${x}" class="${g===x?'on':''}">${x}</button>`).join('')}</div>`:''}
+  ${ss.length?`<div class="types"><button data-act="sub" data-id="" class="${!S.sub?'on':''}">All</button>${ss.map(x=>`<button data-act="sub" data-id="${esc(x.id)}" class="${S.sub===x.id?'on':''}">${esc(x.name)}</button>`).join('')}</div>`:(gCats.length||gOpts.length>1?'':'<div style="height:22px"></div>')}
+  <div class="tbar"><button class="fbtn" data-act="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${chips.length?` <b>${chips.length}</b>`:''}</button><span class="tcount">${L.length} product${L.length===1?'':'s'}</span><label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400">Sort <select id="sort">${[['new','Newest'],['lo','Price, low to high'],['hi','Price, high to low'],['disc','Biggest discount'],['rate','Top rated']].map(([v,t])=>`<option value="${v}" ${S.sort===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  ${chips.length?`<div class="fchips">${chips.map(([k,t])=>`<button data-act="frm" data-id="${esc(k)}" aria-label="Remove filter ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join('')}<button class="link" data-act="fclear">Clear all</button></div>`:''}
+  ${chips.length&&!L.length?`<div class="empty">No products match these filters. <button class="link" data-act="fclear">Clear filters</button></div>`:grid(L)}</div>`;
+}
+const lines=()=>S.cart.map(i=>({...i,p:S.prods.find(x=>x.id===i.id)})).filter(i=>i.p);
+const totals=()=>{const sub=lines().reduce((a,i)=>a+price(i.p)*i.qty,0),del=delivery(sub);return{sub,del,tot:sub+del}};
+function viewCheckout(){
+ const L=lines(),{sub,del,tot}=totals(),s=S.set;
+ if(!L.length)return`<div class="wrap sec"><div class="empty">Your bag is empty. <button class="link" data-act="all">Continue shopping</button></div></div>`;
+ return`<div class="wrap sec"><h1 class="ptitle" style="margin-bottom:28px">Checkout</h1><div class="co"><form id="coForm" novalidate>
+  <h2>Contact</h2><label for="cName">Full name</label><input id="cName" autocomplete="name">
+  <label for="cPhone">Mobile number</label><input id="cPhone" inputmode="tel" placeholder="03XX XXXXXXX" autocomplete="tel">
+  <h2>Delivery</h2><label for="cCity">City</label><input id="cCity" autocomplete="address-level2">
+  <label for="cAddr">Full address</label><textarea id="cAddr" rows="3" autocomplete="street-address" placeholder="House, street, area"></textarea>
+  <h2>Payment</h2><div class="pay" style="margin-top:12px">
+   <label><input type="radio" name="pay" value="cod" checked><span><b style="font-weight:500">Cash on delivery</b><br><span class="mute">Pay in cash when your parcel arrives.</span></span></label>
+   <label><input type="radio" name="pay" value="easypaisa" ${s.epNumber?'':'disabled'}><span><b style="font-weight:500">Easypaisa</b><br><span class="mute">${s.epNumber?'Send the amount, then enter your Transaction ID.':'Not available yet.'}</span></span></label></div>
+  <div class="ep hide" id="epBox">Send <b class="price">${rs(tot)}</b> to Easypaisa account <b>${esc(s.epNumber)}</b>${s.epTitle?` (${esc(s.epTitle)})`:''}, then enter the Transaction ID from your confirmation SMS.
+   <label for="cTid">Transaction ID (TID)</label><input id="cTid" inputmode="numeric"></div>
+  <p class="err" id="coErr"></p><button class="btn dark" id="placeBtn" style="width:100%;min-height:52px">Place order · ${rs(tot)}</button></form>
+ <aside class="sum"><h2 style="margin-bottom:8px">Order summary</h2>${L.map(i=>`<div class="bl" style="grid-template-columns:56px minmax(0,1fr) auto">${thumb(i.p)}<div>${esc(i.p.name)}<div class="mute" style="font-size:14px">${[i.size,i.color].filter(Boolean).map(esc).join(' / ')} · Qty ${i.qty}</div></div><span class="price">${rs(price(i.p)*i.qty)}</span></div>`).join('')}
+  <div class="tot" style="margin-top:14px"><span>Subtotal</span><span class="price">${rs(sub)}</span><span>Delivery</span><span class="price">${del?rs(del):'Free'}</span><span class="g">Total</span><span class="g price">${rs(tot)}</span></div></aside></div></div>`;
+}
+function viewDone(){
+ const o=S.last;if(!o)return viewHome();const wa=S.set.whatsapp?`https://wa.me/${waNum(S.set.whatsapp)}?text=${encodeURIComponent('Assalam o Alaikum, I placed order '+o.id)}`:'';
+ return`<div class="wrap"><div class="done"><div class="ok">✓</div><h1 class="ptitle" style="margin-bottom:12px">Thank you, ${esc(o.name)}</h1>
+  <p>Your order <b>${esc(o.id)}</b> has been placed.</p><p class="mute">${o.pay==='cod'?`Please keep ${rs(o.total)} ready when your parcel arrives.`:'We will confirm your order once your Easypaisa payment is checked.'}</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px">${wa?`<a class="btn dark" href="${esc(wa)}" style="text-decoration:none">Message us on WhatsApp</a>`:''}<button class="btn" data-act="home">Continue shopping</button></div></div></div>`;
+}
+function renderStore(){
+ renderChrome();
+ $('#sv').innerHTML=({home:viewHome,cat:viewCat,checkout:viewCheckout,done:viewDone})[S.sv]();
+ if(!S.viewP)seoPage();
+  animate($('#sv'),[S.sv,S.cat,S.sub,S.q,S.sort,S.newOnly,S.gender,JSON.stringify(S.f||{}),S.prods.length,S.cats.length].join('|'));
+}
+
+/* ---------- drawers ---------- */
+function openD(html,{mid,wide,narrow,nofocus}={}){const sc=$('#scrim');sc.classList.toggle('mid',!!mid);const d=$('#drawer');d.className='drawer'+(wide?' wide':'')+(narrow?' narrow':'');d.innerHTML=html;sc.classList.remove('hide');document.body.style.overflow='hidden';
+ d.scrollTop=0;if(!nofocus)setTimeout(()=>d.querySelector('input:not([type=file]),select,textarea')?.focus(),40)}
+function closeD(){$('#scrim').classList.add('hide');$('#drawer').innerHTML='';document.body.style.overflow='';if(S.viewP){S.viewP=null;if(S.mode==='store')seoPage()}}
+const dh=t=>`<div class="dh"><h2>${t}</h2><button class="x" data-act="close" aria-label="Close">×</button></div>`;
+
+let PV={id:'',size:'',color:'',g:[]};
+const curP=()=>S.prods.find(x=>x.id===PV.id);
+function pickFirst(p){const z=szs(p),c=cls(p),color=c.find(x=>colorStock(p,x)>0)||c[0]||'';return{color,size:z.find(s=>vStock(p,s,color)>0)||z[0]||''}}
+function optHtml(p){
+ const z=szs(p),c=cls(p),{size,color}=PV,n=vStock(p,size,color),out=n<=0,any=(+p.stock||0)>0;
+ return(c.length?`<label>Colour: <span class="mute" style="font-weight:400">${esc(color)}</span></label><div class="opt">${c.map(x=>{const o=colorStock(p,x)<=0;return`<button data-act="pcol" data-v="${esc(x)}" class="${x===color?'on':''}${o?' x':''}" aria-label="${esc(x)}${o?', out of stock':''}" title="${o?'Out of stock':''}">${esc(x)}</button>`}).join('')}</div>`:'')+
+ (z.length?`<label>Size: <span class="mute" style="font-weight:400">${esc(size)}</span></label><div class="opt">${z.map(s=>{const o=vStock(p,s,color)<=0;return`<button data-act="psz" data-v="${esc(s)}" class="${s===size?'on':''}${o?' x':''}" ${o?'disabled':''} aria-label="${esc(s)}${o?', out of stock':''}" title="${o?'Out of stock':''}">${esc(s)}</button>`}).join('')}</div>`:'')+
+ `<p class="mute" style="font-size:14px;margin:18px 0 10px">${out?`<span style="color:var(--sale)">${any?'This option is out of stock. Try another '+(z.length?'size':'colour')+'.':'Sold out'}</span>`:n<=5?`Only ${n} left`:'In stock'}</p>
+ <button class="btn dark" style="width:100%;min-height:52px" data-act="add" data-id="${esc(p.id)}" ${out?'disabled':''}>${out?'Out of stock':'Add to bag'}</button>`;
+}
+function openProduct(id){
+ const p=S.prods.find(x=>x.id===id);if(!p)return;S.viewP=null;const g=gItems(p);PV={id,g,...pickFirst(p)};
+ openD(`${dh('')}<div class="db"><div class="pv"><div class="gal"><div class="main" id="galMain">${g.length?galMain(g[0]):picOf(p)}</div>${g.length>1?`<div class="thumbs">${g.map((x,i)=>`<button data-act="gal" data-id="${i}" class="${i?'':'on'}" aria-label="${x.type==='video'?'Video':'Photo'} ${i+1}">${x.type==='video'?`<video src="${blob(x.id)}" muted playsinline preload="metadata"></video><span class="play">▶</span>`:`<img src="${blob(x.id)}" alt="">`}</button>`).join('')}</div>`:''}</div>
+  <div><div class="ct mute" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase">${esc(catPathF(p))}</div><h1>${esc(p.name)}</h1>${rateLine(p.id)}<div class="pr">${prHtml(p)}</div>
+  <div id="popts">${optHtml(p)}</div>
+  ${p.desc?`<div class="desc">${esc(p.desc)}</div>`:''}</div></div>${revHtml(p.id)}</div>`,{mid:true,nofocus:true});
+ S.viewP=p.id;seoPage();if(S.mode==='store')trackProduct(p.id);
+}
+function addToBag(id){
+ const p=S.prods.find(x=>x.id===id);if(!p)return;const{size,color}=PV,max=vStock(p,size,color);if(max<=0)return toast('That option is out of stock.');
+ const key=id+'|'+size+'|'+color,ex=S.cart.find(i=>i.key===key);
+ if(ex){if(ex.qty>=max)return toast('Only '+max+' available in this option.');ex.qty++}else S.cart.push({key,id,size,color,qty:1});
+ saveCart();renderChrome();const b=$('#bagCount');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');toast(p.name+' added to your bag');openBag();
+}
+function openBag(){
+ const L=lines(),{sub,del,tot}=totals();
+ openD(`${dh('Shopping bag')}<div class="db">${L.length?L.map(i=>`<div class="bl">${thumb(i.p)}<div><div>${esc(i.p.name)}</div><div class="mute" style="font-size:14px">${[i.size,i.color].filter(Boolean).map(esc).join(' / ')}</div>
+  <div class="qty"><button data-act="qty" data-id="${esc(i.key)}" data-d="-1" aria-label="Decrease">−</button><span>${i.qty}</span><button data-act="qty" data-id="${esc(i.key)}" data-d="1" aria-label="Increase">+</button></div></div>
+  <div style="text-align:right"><div class="price">${rs(price(i.p)*i.qty)}</div><button class="link" style="font-size:13px;margin-top:8px" data-act="rm" data-id="${esc(i.key)}">Remove</button></div></div>`).join(''):'<div class="empty">Your bag is empty.</div>'}</div>
+  ${L.length?`<div class="df"><div class="tot"><span>Subtotal</span><span class="price">${rs(sub)}</span><span>Delivery</span><span class="price">${del?rs(del):'Free'}</span><span class="g">Total</span><span class="g price">${rs(tot)}</span></div>
+  ${+S.set.freeOver>0&&del?`<div class="mute" style="font-size:14px">Add ${rs(S.set.freeOver-sub)} more for free delivery.</div>`:''}<button class="btn dark" style="min-height:52px" data-act="checkout">Checkout</button></div>`:''}`);
+}
+function openMenu(){
+ openD(`${dh('Menu')}<div class="db mnav">${live().some(isNew)?'<button data-act="newin">New In</button>':''}${gsWith(live()).map(g=>`<button data-act="gpage" data-id="${g}">${g}</button>`).join('')}${mains().map(m=>`<button data-act="cat" data-id="${esc(m.id)}">${esc(m.name)}</button>${subsOf(m.id).map(x=>`<button class="sub" data-act="sub" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}`).join('')}
+  <button data-act="myOrders">Track my orders</button></div>`);
+}
+async function placeOrder(){
+ const v=id=>$(id).value.trim(),err=m=>{$('#coErr').textContent=m;return false};
+ const name=v('#cName'),phone=v('#cPhone').replace(/[\s-]/g,''),city=v('#cCity'),addr=v('#cAddr'),pay=document.querySelector('[name=pay]:checked').value,tid=pay==='easypaisa'?v('#cTid'):'';
+ if(!name||!city||!addr)return err('Please fill in your name, city and address.');
+ if(!/^(03\d{9}|\+?923\d{9})$/.test(phone))return err('Please enter a valid mobile number, like 03001234567.');
+ if(pay==='easypaisa'&&tid.length<6)return err('Please enter your Easypaisa Transaction ID.');
+ if(!S.db||!S.uid)return err('Orders cannot be placed in this view. Please sign in and try again.');
+ const L=lines(),{sub,del,tot}=totals();if(!L.length)return err('Your bag is empty.');
+ for(const i of L){const m=vStock(i.p,i.size,i.color);if(i.qty>m)return err(m?`Only ${m} left of ${i.p.name}${i.size||i.color?' ('+[i.size,i.color].filter(Boolean).join(' / ')+')':''}. Please change the quantity in your bag.`:`${i.p.name}${i.size||i.color?' ('+[i.size,i.color].filter(Boolean).join(' / ')+')':''} is now out of stock. Please remove it from your bag.`)}
+ const order={id:'ORD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase(),at:Date.now(),name,phone,city,addr,pay,tid,paid:false,status:'Pending',sub,del,total:tot,
+  items:L.map(i=>({id:i.id,for:forOf(i.p),name:i.p.name,price:price(i.p),qty:i.qty,size:i.size,color:i.color,img:imgs(i.p)[0]||''}))};
+ const b=$('#placeBtn');b.disabled=true;b.textContent='Placing order…';
+ try{await S.db.doc('orders/'+order.id).set({...order,uid:S.uid});S.cart=[];saveCart();S.last=order;S.sv='done';renderStore();scrollTo(0,0)}
+ catch(e){b.disabled=false;b.textContent='Place order · '+rs(tot);err(e&&e.code==='invalid_argument'?'You do not have permission to place orders here.':'Could not place the order. Please try again.')}
+}
+async function myOrders(){
+ if(!S.db||!S.uid){openD(`${dh('My orders')}<div class="db"><div class="empty">Sign in to see your orders.</div></div>`);return}
+ openD(`${dh('My orders')}<div class="db" id="mo"><div class="empty">Loading…</div></div>`);
+ try{const snap=await S.db.collection('orders').where('uid','==',S.uid).get(),os=snap.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('#mo').innerHTML=os.length?os.map(o=>`<div class="bl" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="font-weight:500">${esc(o.id)}</b><div class="mute" style="font-size:14px">${new Date(o.at).toLocaleDateString()} · ${(o.items||[]).length} item(s)</div></div><div style="text-align:right"><span class="pill ${esc(o.status)}">${esc(o.status)}</span><div class="price" style="margin-top:6px">${rs(o.total)}</div></div></div>`).join(''):'<div class="empty">No orders yet.</div>'}
+ catch(e){$('#mo').innerHTML='<div class="empty">Could not load your orders.</div>'}
+}
+
+/* ================= ADMIN ================= */
+const allOrders=()=>(S.orders||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+const okey=o=>esc(o._k);
+const APN={visits:'Visitors',seo:'SEO',dash:'Dashboard',orders:'Orders',products:'Products',cats:'Categories',reviews:'Reviews',report:'Reports',settings:'Settings'};
+function renderSide(){
+ const pend=allOrders().filter(o=>o.status==='Pending').length,open=$('#side').classList.contains('open');
+ const it=(k,ic,t,extra='')=>`<button class="it ${S.ap===k?'on':''}" data-act="ap" data-id="${k}">${I[ic]}<span>${t}</span>${extra}</button>`;
+ $('#side').innerHTML=`<div class="mtop"><b>${esc(S.set.name||DEF.name)}</b><button class="btn sm lite" data-act="amenu" aria-expanded="${open}" aria-controls="snav"><span>${APN[S.ap]}${pend&&S.ap!=='orders'?` <span class="cnt" style="margin-left:4px">${pend}</span>`:''}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div><nav class="snav" id="snav"><div class="logo">${esc(S.set.name||DEF.name)}<small>Store admin</small></div>`+it('dash','dash','Dashboard')+it('orders','ord','Orders',pend?`<span class="cnt">${pend}</span>`:'')+it('products','prod','Products')+it('cats','cat','Categories')+it('visits','eye','Visitors')+it('seo','seo','SEO')+it('reviews','star','Reviews')+it('report','rep','Reports')+it('settings','set','Settings')+
+  `<div class="grow"></div><button class="it" data-act="goStore">${I.shop}<span>View store</span></button><div class="hint" style="padding:6px 10px">Admin opens only from your link ending in #admin. Customers never see it.</div></nav>`;
+}
+function renderAdmin(){renderSide();const av=$('#av');av.classList.toggle('anim',!!S.aAnim);S.aAnim=false;av.innerHTML=({dash:aDash,orders:aOrders,products:aProducts,cats:aCats,report:aReport,reviews:aReviews,seo:aSeo,visits:aVisits,settings:aSettings})[S.ap]();document.title=(S.set.name||DEF.name)+' · Admin'}
+const ordRow=o=>`<tr class="rw" data-act="order" data-id="${okey(o)}"><td data-l="Order"><b style="font-weight:500">${esc(o.id)}</b></td><td data-l="Date">${new Date(o.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</td><td data-l="Customer">${esc(o.name)}<div class="mute" style="font-size:13px">${esc(o.city)}</div></td>
+ <td data-l="Payment">${o.pay==='cod'?'COD':'Easypaisa'} <span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?'Paid':'Unpaid'}</span></td><td data-l="Status"><span class="pill ${esc(o.status)}">${esc(o.status)}</span></td><td class="n" data-l="Total">${rs(o.total)}</td></tr>`;
+const ordTable=os=>`<table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Payment</th><th>Status</th><th class="n">Total</th></tr></thead><tbody>${os.map(ordRow).join('')}</tbody></table>`;
+const ordMini=os=>`<table class="stack"><thead><tr><th>Order</th><th>Status</th><th class="n">Total</th></tr></thead><tbody>${os.map(o=>`<tr class="rw" data-act="order" data-id="${okey(o)}"><td data-l="Order"><b style="font-weight:500">${esc(o.name)}</b><div class="mute" style="font-size:13px">${esc(o.id)} · ${new Date(o.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${o.pay==='cod'?'COD':'Easypaisa'}</div></td><td data-l="Status"><span class="pill ${esc(o.status)}">${esc(o.status)}</span></td><td class="n" data-l="Total">${rs(o.total)}</td></tr>`).join('')}</tbody></table>`;
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function aDash(){
+ const os=allOrders(),today=new Date().toDateString(),now=new Date();
+ const month=os.filter(o=>{const d=new Date(o.at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()&&o.status!=='Cancelled'});
+ const recv=os.filter(o=>o.paid&&o.status!=='Cancelled').reduce((a,o)=>a+(+o.total||0),0);
+ const low=S.prods.filter(p=>(+p.stock||0)<=3).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
+ const s=S.set,steps=[[!!s.epNumber,'Add your Easypaisa number','settings'],[!!s.whatsapp,'Add your WhatsApp number','settings'],[okId(s.heroImg),'Upload a homepage banner photo','settings'],
+  [S.prods.some(p=>imgs(p).length),'Add photos to your products','products']];
+ const todo=steps.filter(x=>!x[0]).length;
+ return`<div class="ah"><h1>Dashboard</h1><button class="btn sm dark" data-act="pedit" data-id="">+ Add product</button></div>
+ <div class="cards"><div class="kpi"><span>Visitors today</span><b>${+((S.stats||[]).find(x=>x.id===ymd(new Date()))||{}).uniques||0}</b></div><div class="kpi"><span>Pending orders</span><b>${os.filter(o=>o.status==='Pending').length}</b></div><div class="kpi"><span>Orders today</span><b>${os.filter(o=>new Date(o.at).toDateString()===today).length}</b></div>
+  <div class="kpi"><span>Sales this month</span><b class="price">${rs(month.reduce((a,o)=>a+(+o.total||0),0))}</b></div><div class="kpi"><span>Payments received</span><b class="price">${rs(recv)}</b></div></div>
+ <div class="two"><div class="box"><div class="box-h"><h2>Recent orders</h2><button class="link" data-act="ap" data-id="orders">View all</button></div>${os.length?ordMini(os.slice(0,6)):'<div class="empty" style="background:none">No orders yet. New orders will show up here.</div>'}</div>
+ <div style="display:grid;gap:16px">${todo?`<div class="box"><div class="box-h"><h2>Set up your store</h2><span class="mute" style="font-size:14px">${steps.length-todo} of ${steps.length} done</span></div><div class="chk">${steps.map(([d,t,go])=>`<div><i class="${d?'y':''}">${d?'✓':''}</i><span style="margin-right:auto;${d?'color:var(--mute);text-decoration:line-through':''}">${t}</span>${d?'':`<button class="btn sm lite" data-act="ap" data-id="${go}">Go</button>`}</div>`).join('')}</div></div>`:''}
+  ${S.prods.length?(()=>{const sc=S.prods.map(seoScore),avg=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length),need=sc.filter(x=>x<80).length;return`<div class="box"><div class="box-h"><h2>Google readiness</h2><span class="pill ${scCls(avg)}">${avg}/100</span></div><div class="lst"><div><span style="margin-right:auto">${need?pl(need,'product')+' could rank better':'All products are ready for Google'}</span><button class="btn sm lite" data-act="ap" data-id="seo">${need?'Improve':'Open'}</button></div></div></div>`})():''}
+  <div class="box"><div class="box-h"><h2>Low stock</h2><span class="mute" style="font-size:14px">3 or fewer left</span></div><div class="lst">${low.length?low.slice(0,6).map(p=>`<div>${thumb(p)}<span style="margin-right:auto">${esc(p.name)}</span><b style="color:${(+p.stock||0)?'var(--warn)':'var(--sale)'};font-weight:500;white-space:nowrap">${+p.stock||0} left</b><button class="btn sm lite" data-act="pedit" data-id="${esc(p.id)}">Edit</button></div>`).join(''):'<div class="mute">All products are well stocked.</div>'}</div></div></div></div>`;
+}
+const fsel=(key,label,opts)=>{const[o,k]=key.split('.'),cur=String((S[o]||{})[k]??'');return`<select data-f="${key}" aria-label="${label}" class="${cur&&cur!=='new'?'fon':''}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${cur===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`};
+const anyF=o=>Object.entries(S[o]||{}).some(([k,v])=>v&&!(k==='sort'&&v==='new'));
+function aOrders(){
+ const all=allOrders(),cnt=s=>all.filter(o=>o.status===s).length;let os=all.filter(o=>S.of==='all'||o.status===S.of);
+ if(S.oq){const q=S.oq.toLowerCase();os=os.filter(o=>(o.id+' '+o.name+' '+o.phone+' '+o.city).toLowerCase().includes(q))}
+ const F=S.ofl||{},now=new Date(),sod=+new Date(now.getFullYear(),now.getMonth(),now.getDate()),cities=[...new Set(all.map(o=>String(o.city||'').trim().toLowerCase()).filter(Boolean))].sort();
+ if(F.pay)os=os.filter(o=>(o.pay==='cod'?'cod':'easypaisa')===F.pay);if(F.paid)os=os.filter(o=>F.paid==='yes'?o.paid:!o.paid);
+ if(F.date){const from=F.date==='today'?sod:F.date==='7'?sod-6*864e5:F.date==='30'?sod-29*864e5:+new Date(now.getFullYear(),now.getMonth(),1);os=os.filter(o=>o.at>=from)}
+ if(F.city)os=os.filter(o=>String(o.city||'').trim().toLowerCase()===F.city);
+ if(F.sort==='old')os.sort((a,b)=>a.at-b.at);else if(F.sort==='hi')os.sort((a,b)=>(+b.total||0)-(+a.total||0));else if(F.sort==='lo')os.sort((a,b)=>(+a.total||0)-(+b.total||0));
+ const ofilt=`<div class="filt">${fsel('ofl.date','Date',[['','Any date'],['today','Today'],['7','Last 7 days'],['30','Last 30 days'],['month','This month']])}${fsel('ofl.pay','Payment',[['','Any payment'],['cod','Cash on delivery'],['easypaisa','Easypaisa']])}${fsel('ofl.paid','Paid',[['','Paid or not'],['yes','Paid'],['no','Not paid yet']])}${cities.length>1?fsel('ofl.city','City',[['','All cities'],...cities.map(c=>[c,c.replace(/\b\w/g,x=>x.toUpperCase())])]):''}${fsel('ofl.sort','Sort',[['new','Newest first'],['old','Oldest first'],['hi','Highest total'],['lo','Lowest total']])}
+  <span class="mute" style="font-size:14px;margin-left:auto">${pl(os.length,'order')} · ${rs(os.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+(+o.total||0),0))}</span>${anyF('ofl')?'<button class="link" data-act="aclear" data-id="ofl">Clear filters</button>':''}</div>`;
+ return`<div class="ah"><h1>Orders</h1></div><div class="box"><div class="seg">${['all',...STATUSES].map(s=>`<button class="${S.of===s?'on':''}" data-act="of" data-id="${s}">${s==='all'?'All':s}<em>${s==='all'?all.length:cnt(s)}</em></button>`).join('')}</div>
+ <div class="filt" style="border-bottom:0;padding-bottom:0"><input type="search" id="oq" placeholder="Search name, phone or order number" value="${esc(S.oq)}"></div>${ofilt}
+ ${os.length?ordTable(os):`<div class="empty" style="background:none">${all.length?'No orders match.':'No orders yet. When a customer checks out, the order appears here.'}</div>`}</div>`;
+}
+function openOrder(key){
+ const o=allOrders().find(x=>x._k===key);if(!o)return;
+ openD(`${dh('Order '+esc(o.id))}<div class="db" style="display:grid;gap:22px">
+  <div class="mute" style="font-size:14px;margin-top:-8px">${new Date(o.at).toLocaleString()}</div>
+  <div><label style="margin-top:0">Status</label><div class="step">${STATUSES.map(s=>`<button data-act="ost" data-id="${okey(o)}" data-v="${s}" class="${o.status===s?'on':''}">${s}</button>`).join('')}</div>
+   <div class="hint">Moving to Confirmed takes the items out of stock. Cancelling puts them back.</div></div>
+  <div><label style="margin-top:0">Payment</label><div class="kv"><span>Method</span><div>${o.pay==='cod'?'Cash on delivery':'Easypaisa'}</div>${o.tid?`<span>Transaction ID</span><div><b style="font-weight:500">${esc(o.tid)}</b></div>`:''}
+   <span>Received</span><div style="display:flex;align-items:center;gap:10px"><button class="sw ${o.paid?'on':''}" data-act="opaid" data-id="${okey(o)}" aria-label="Payment received" aria-pressed="${o.paid}"></button>${o.paid?'Yes':'Not yet'}</div></div></div>
+  <div><label style="margin-top:0">Customer</label><div class="kv"><span>Name</span><div>${esc(o.name)}</div><span>Phone</span><div>${esc(o.phone)} · <a href="https://wa.me/${esc(waNum(o.phone))}">WhatsApp</a></div><span>Address</span><div>${esc(o.addr)}, ${esc(o.city)}</div></div></div>
+  <div><label style="margin-top:0">Items</label>${(o.items||[]).map(i=>`<div class="bl" style="grid-template-columns:44px minmax(0,1fr) auto;padding:10px 0"><div class="th">${okId(i.img)?`<img src="${blob(i.img)}" alt="">`:HANGER}</div><div>${esc(i.name)}<div class="mute" style="font-size:13px">${[i.size,i.color].filter(Boolean).map(esc).join(' / ')} · ${rs(i.price)} × ${+i.qty}</div></div><span class="price">${rs(i.price*i.qty)}</span></div>`).join('')}
+   <div class="tot" style="margin-top:12px"><span>Subtotal</span><span class="price">${rs(o.sub)}</span><span>Delivery</span><span class="price">${o.del?rs(o.del):'Free'}</span><span class="g">Total</span><span class="g price">${rs(o.total)}</span></div></div>
+  </div><div class="df"><button class="btn red" data-act="odel" data-id="${okey(o)}">Delete order</button></div>`,{wide:true});
+}
+async function changeOrder(key,fn){
+ const ref=S.db.doc('orders/'+key);
+ try{const snap=await ref.get();if(!snap.exists)return null;const o={...snap.data()};
+  const r=fn(o,[o]);if(Array.isArray(r)&&!r.includes(o)){await ref.delete();return o}await ref.set(o);return o}
+ catch(e){toast('Could not save. Please try again.');return null}
+}
+async function setStatus(key,st){
+ let take=0;
+ const o=await changeOrder(key,o=>{o.status=st;
+  if(!o.stockTaken&&['Confirmed','Shipped','Delivered'].includes(st)){o.stockTaken=true;take=-1}else if(o.stockTaken&&st==='Cancelled'){o.stockTaken=false;take=1}
+  if(st==='Delivered'&&o.pay==='cod')o.paid=true});
+ if(!o)return;
+ if(take){const by={};(o.items||[]).forEach(it=>{(by[it.id]=by[it.id]||[]).push(it)});
+  for(const[pid,its]of Object.entries(by)){const p=S.prods.find(x=>x.id===pid);if(!p)continue;
+   try{if(hasV(p)){const vs={...p.vstock};its.forEach(it=>{const k=vk(it.size,it.color);vs[k]=Math.max(0,(+vs[k]||0)+take*(+it.qty||0))});
+     await S.db.doc('products/'+pid).update({vstock:vs,stock:Object.values(vs).reduce((a,n)=>a+(+n||0),0)})}
+    else await S.db.doc('products/'+pid).update({stock:Math.max(0,(+p.stock||0)+take*its.reduce((a,it)=>a+(+it.qty||0),0))})}catch(e){}}}
+ toast(o.id+' is now '+st+(take<0?' · stock updated':take>0?' · stock returned':''));
+}
+function aProducts(){
+ let L=[...S.prods].sort(newest);if(S.pcat)L=L.filter(p=>inCat(p,S.pcat));if(S.pfor)L=L.filter(p=>forOf(p)===S.pfor||(S.pfor==='none'&&!forOf(p)));if(S.pq){const q=S.pq.toLowerCase();L=L.filter(p=>p.name.toLowerCase().includes(q))}
+ const F=S.pfl||{},st=p=>+p.stock||0;
+ if(F.stock==='in')L=L.filter(p=>st(p)>0);if(F.stock==='low')L=L.filter(p=>st(p)>0&&st(p)<=3);if(F.stock==='out')L=L.filter(p=>st(p)<=0);if(F.stock==='some')L=L.filter(p=>st(p)>0&&outList(p).length);
+ if(F.shown==='yes')L=L.filter(p=>p.active!==false);if(F.shown==='no')L=L.filter(p=>p.active===false);
+ if(F.tag==='new')L=L.filter(isNew);if(F.tag==='sale')L=L.filter(onSale);if(F.tag==='nophoto')L=L.filter(p=>!imgs(p).length);
+ if(F.seo==='work')L=L.filter(p=>seoScore(p)<80);if(F.seo==='ready')L=L.filter(p=>seoScore(p)>=80);
+ const SO={name:(a,b)=>String(a.name).localeCompare(b.name),lo:(a,b)=>price(a)-price(b),hi:(a,b)=>price(b)-price(a),stock:(a,b)=>st(a)-st(b),seo:(a,b)=>seoScore(a)-seoScore(b)};if(SO[F.sort])L.sort(SO[F.sort]);
+ const pfilt=`<div class="filt" style="border-top:0">${fsel('pfl.stock','Stock',[['','Any stock'],['in','In stock'],['low','Low stock (1 to 3)'],['out','Out of stock'],['some','Some sizes or colours out']])}${fsel('pfl.shown','In shop',[['','Shown and hidden'],['yes','Shown in shop'],['no','Hidden']])}${fsel('pfl.tag','Tags',[['','All products'],['new','New arrivals'],['sale','On sale'],['nophoto','No photo yet']])}${fsel('pfl.seo','SEO',[['','Any SEO score'],['work','SEO needs work'],['ready','SEO ready (80+)']])}${fsel('pfl.sort','Sort',[['new','Newest first'],['name','Name A to Z'],['lo','Price, low to high'],['hi','Price, high to low'],['stock','Lowest stock first'],['seo','Lowest SEO first']])}${anyF('pfl')||S.pcat||S.pfor||S.pq?'<button class="link" data-act="aclear" data-id="pfl">Clear filters</button>':''}</div>`;
+ return`<div class="ah"><h1>Products</h1>${S.prods.length?'<button class="btn sm red" data-act="preset">Delete all</button>':''}<button class="btn sm dark" data-act="pedit" data-id="">+ Add product</button></div><div class="box">
+ <div class="filt"><input type="search" id="pq" placeholder="Search products" value="${esc(S.pq)}"><select id="pcat">${catOpts(S.pcat,'All categories')}</select><select id="pfor" aria-label="For"><option value="">Women, Men and all</option>${GENDERS.map(x=>`<option ${S.pfor===x?'selected':''}>${x}</option>`).join('')}<option value="none" ${S.pfor==='none'?'selected':''}>Not set</option></select><span class="mute" style="font-size:14px;margin-left:auto">${L.length} product${L.length===1?'':'s'}</span></div>${pfilt}
+ ${L.length?`<table class="stack"><thead><tr><th>Product</th><th>Category</th><th class="n">Price</th><th class="n">Stock</th><th>SEO</th><th>In shop</th><th></th></tr></thead><tbody>${L.map(p=>`<tr>
+  <td data-l="Product"><div class="pn">${thumb(p)}<div><b>${esc(p.name)}</b> <button class="pill ${isNew(p)?'Confirmed':'unpaid'}" style="border:0;cursor:pointer" data-act="pnew" data-id="${esc(p.id)}" aria-pressed="${isNew(p)}" title="Click to switch New arrival on or off">${isNew(p)?'New arrival ✓':'+ New arrival'}</button>${(p.sizes||[]).length?`<small>Sizes: ${esc(p.sizes.join(', '))}</small>`:''}</div></div></td><td data-l="Category">${forOf(p)?`<b style="font-weight:500">${esc(forOf(p))}</b> · `:'<span style="color:var(--sale)">Not set</span> · '}${esc(catPath(p))}</td>
+  <td class="n" data-l="Price">${rs(price(p))}${onSale(p)?`<div class="mute" style="text-decoration:line-through;font-size:13px">${rs(p.price)}</div>`:''}</td>
+  <td class="n" data-l="Stock"><span style="${(+p.stock||0)<=3?'color:var(--sale);font-weight:500':''}">${+p.stock||0}</span>${(()=>{const z=outList(p);return z.length&&(+p.stock||0)>0?`<div style="font-size:12px;color:var(--sale);white-space:normal">Out: ${esc(z.slice(0,4).join(', '))}${z.length>4?' +'+(z.length-4)+' more':''}</div>`:''})()}</td>
+  <td data-l="SEO"><span class="pill ${scCls(seoScore(p))}">${seoScore(p)}</span></td>
+  <td data-l="In shop"><button class="sw ${p.active!==false?'on':''}" data-act="pvis" data-id="${esc(p.id)}" aria-label="Show in shop" aria-pressed="${p.active!==false}"></button></td>
+  <td class="n"><button class="btn sm lite" data-act="pedit" data-id="${esc(p.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`
+  :`<div class="empty" style="background:none">${S.prods.length?'No products match.':'No products yet. Add your first one.'}</div>`}</div>`;
+}
+function catOpts(sel,first){return`<option value="">${first}</option>`+mains().map(m=>`<optgroup label="${esc(m.name)}"><option value="${esc(m.id)}" ${sel===m.id?'selected':''}>${esc(m.name)} (all)</option>${subsOf(m.id).map(s=>`<option value="${esc(s.id)}" ${sel===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}
+let pThumb='',pMedia=[],pV={};
+function thumbHtml(){return pThumb?`<div class="ph"><img src="${blob(pThumb)}" alt=""><button type="button" data-act="thrm" aria-label="Remove thumbnail">×</button></div>${S.assets?`<label class="upl">Replace<input type="file" id="thumbIn" accept="image/png,image/jpeg,image/webp"></label>`:''}`
+ :(S.assets?`<label class="upl">+ Thumbnail<input type="file" id="thumbIn" accept="image/png,image/jpeg,image/webp"></label>`:'<span class="hint">Only the store owner can upload.</span>')}
+function mediaHtml(){return pMedia.map((m,i)=>`<div class="ph">${m.type==='video'?`<video src="${blob(m.id)}" muted playsinline preload="metadata"></video><span class="vtag">Video</span>`:`<img src="${blob(m.id)}" alt="">`}
+ <button type="button" data-act="mrm" data-id="${i}" aria-label="Remove">×</button><div class="mv"><button type="button" data-act="mmv" data-id="${i}" data-d="-1" aria-label="Move left" ${i?'':'disabled'}>‹</button><button type="button" data-act="mmv" data-id="${i}" data-d="1" aria-label="Move right" ${i<pMedia.length-1?'':'disabled'}>›</button></div></div>`).join('')+
+ (S.assets?`<label class="upl">+ Photos or videos<input type="file" id="mediaIn" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" multiple></label>`:'')}
+const formLists=()=>{const l=s=>($(s)?.value||'').split(',').map(x=>x.trim()).filter(Boolean);return[[...new Set(l('#fSizes'))],[...new Set(l('#fColors'))]]};
+function stockHtml(z,c){
+ if(!z.length&&!c.length)return`<label for="fStock">Stock</label><input id="fStock" type="number" min="0" inputmode="numeric" value="${esc(pV['|']??'')}" placeholder="0" style="max-width:200px">`;
+ const Rw=z.length?z:[''],Cl=c.length?c:[''],val=k=>Math.max(0,Math.round(+pV[k]||0));
+ const tot=Rw.reduce((a,s)=>a+Cl.reduce((b,x)=>b+val(vk(s,x)),0),0);
+ return`<label>Stock for each ${z.length&&c.length?'size and colour':z.length?'size':'colour'}</label>
+ <div class="sgrid-w"><table class="sgrid"><thead><tr><th>${z.length&&c.length?'Size \\ Colour':''}</th>${Cl.map(x=>`<th>${esc(x||'Stock')}</th>`).join('')}${Cl.length>1?'<th>Total</th>':''}</tr></thead>
+ <tbody>${Rw.map(s=>`<tr><th>${esc(s||'Stock')}</th>${Cl.map(x=>`<td><input type="number" min="0" inputmode="numeric" class="vin" data-k="${esc(vk(s,x))}" value="${esc(pV[vk(s,x)]??'')}" placeholder="0" aria-label="Stock for ${esc([s,x].filter(Boolean).join(' '))}"></td>`).join('')}${Cl.length>1?`<td class="rowt">${Cl.reduce((b,x)=>b+val(vk(s,x)),0)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+ <div class="hint" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span>Total stock: <b id="vTot" style="color:var(--ink)">${tot}</b>. An empty box or 0 shows crossed out in the shop.</span>
+  <span style="margin-left:auto">Fill all boxes with</span><input type="number" min="0" id="fillN" aria-label="Fill all with" style="width:76px;min-height:36px;padding:4px 8px"><button type="button" class="btn sm lite" data-act="fillv">Apply</button></div>`;
+}
+function updTot(){let t=0;document.querySelectorAll('.sgrid tbody tr').forEach(tr=>{let r=0;tr.querySelectorAll('.vin').forEach(i=>r+=Math.max(0,Math.round(+i.value||0)));t+=r;const c=tr.querySelector('.rowt');if(c)c.textContent=r});const v=$('#vTot');if(v)v.textContent=t}
+function openProdForm(id){
+ const p=S.prods.find(x=>x.id===id)||{name:'',price:'',sale:'',stock:0,cat:S.pcat||'',sizes:[],colors:[],desc:'',active:true};
+ pThumb=okId(p.thumb)?p.thumb:(Array.isArray(p.media)?'':(imgs(p)[0]||''));pMedia=Array.isArray(p.media)?mediaOf(p):mediaOf(p).filter(m=>m.id!==pThumb);
+ pV=hasV(p)?{...p.vstock}:(szs(p).length||cls(p).length?{}:{'|':p.stock??''});
+ openD(`${dh(id?'Edit product':'Add product')}<form id="pForm" data-id="${esc(id||'')}" novalidate style="display:contents"><div class="db">
+  <label style="margin-top:0">Thumbnail <span class="mute" style="font-weight:400">(the main photo on the shop page)</span></label><div class="drop" id="pThumb">${thumbHtml()}</div>
+  <label>Gallery <span class="mute" style="font-weight:400">(as many photos and videos as you like)</span></label><div class="drop" id="pMedia">${mediaHtml()}</div>
+  <div class="hint">Photos: JPG, PNG or WebP. Videos: MP4 or WebM. Each file up to 20 MB. Use ‹ › to change the order.</div>
+  <label for="fName">Product name</label><input id="fName" value="${esc(p.name)}" placeholder="e.g. Embroidered Lawn 3-Piece">
+  <label for="fCat">Category</label><select id="fCat">${catOpts(p.cat,'Choose a category')}</select>
+  <label>For</label><div class="opt" id="fFor" role="radiogroup" aria-label="Who is this product for">${GENDERS.map(x=>`<button type="button" role="radio" data-act="fsel" data-v="${x}" class="${forOf(p)===x?'on':''}" aria-checked="${forOf(p)===x}">${x}</button>`).join('')}</div><div class="hint">Unisex shows in both Women and Men.</div>
+  <div class="fg"><div><label for="fPrice">Price (Rs)</label><input id="fPrice" type="number" min="0" inputmode="numeric" value="${esc(p.price)}"></div>
+   <div><label for="fSale">Sale price (Rs)</label><input id="fSale" type="number" min="0" inputmode="numeric" value="${esc(p.sale||'')}" placeholder="Leave empty if no sale"></div>
+   <div><label for="fSizes">Sizes</label><input id="fSizes" value="${esc(szs(p).join(', '))}" placeholder="S, M, L"><div class="hint">Separate with commas</div></div>
+   <div><label for="fColors">Colours</label><input id="fColors" value="${esc(cls(p).join(', '))}" placeholder="Black, Blue, Green"><div class="hint">Separate with commas</div></div></div>
+  <div id="pStock">${stockHtml(szs(p),cls(p))}</div>
+  <div class="fg"><div><label>Show in shop</label><button type="button" class="sw ${p.active!==false?'on':''}" id="fActive" data-act="toggle" aria-pressed="${p.active!==false}" aria-label="Show in shop"></button></div>
+   <div><label>New arrival</label><div style="display:flex;align-items:center;gap:10px"><button type="button" class="sw ${(id?isNew(p):true)?'on':''}" id="fNew" data-act="toggle" aria-pressed="${id?isNew(p):true}" aria-label="New arrival"></button><span class="hint" style="margin:0">Shows in New arrivals with a “New” label</span></div></div></div>
+  <div class="aibox"><div class="ai-h"><div><b>✨ AI writer</b><div class="hint" style="margin:2px 0 0">Fill in name, category and price, add any notes in Description, then tap the button.</div></div>
+   <button type="button" class="btn sm dark" data-act="aiwrite" id="aiBtn">✨ Write with AI</button></div><div class="aimsg" id="aiMsg" role="status"></div></div>
+  <label for="fDesc">Description <span class="mute" style="font-weight:400">(shown on the product page)</span></label><textarea id="fDesc" rows="5" placeholder="Your notes: fabric, fit, what's included… AI uses these and writes the rest">${esc(p.desc||'')}</textarea>
+  <div class="seobox"><div class="seo-h"><b>Google (SEO)</b><span class="pill" id="seoScore"></span></div>
+   <div class="gprev" aria-label="How it may look on Google"><div class="gu" id="gpU"></div><div class="gt" id="gpT"></div><div class="gd" id="gpD"></div></div>
+   <label for="fSeoT">SEO title <span class="cc" id="cT"></span></label><input id="fSeoT" value="${esc(p.seoTitle||'')}" placeholder="e.g. Pink Tulle Ball Gown for Brides | My Boutique">
+   <label for="fSeoD">Google description <span class="cc" id="cD"></span></label><textarea id="fSeoD" rows="2" placeholder="The short text under the title on Google">${esc(p.seoDesc||'')}</textarea>
+   <label for="fKw">Search keywords</label><input id="fKw" value="${esc(p.keywords||'')}" placeholder="pink bridal gown, ball gown price in Pakistan"><div class="hint">Separate with commas: what people type into Google.</div>
+   <label for="fAlt">Photo description (alt text)</label><input id="fAlt" value="${esc(p.alt||'')}" placeholder="Pink strapless tulle ball gown with ruffled hem">
+   <div class="chk2" id="seoList"></div></div>
+  <p class="err" id="pErr"></p></div>
+  <div class="df" style="grid-template-columns:${id?'auto ':''}1fr">${id?`<button type="button" class="btn red" data-act="pdel" data-id="${esc(id)}">Delete</button>`:''}<button class="btn dark" id="pSave">Save product</button></div></form>`,{wide:true});
+ updSeo();
+}
+async function uploadMedia(files){
+ const sv=$('#pSave');let n=0;
+ for(const f of files){n++;const isV=/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name);
+  if(f.size>20e6){toast(f.name+' is over 20 MB.');continue}
+  $('#pMedia')?.insertAdjacentHTML('beforeend',`<div class="ph"><div class="noimg" style="font-size:11px;text-transform:none;letter-spacing:0">Uploading ${n} of ${files.length}…</div></div>`);if(sv)sv.disabled=true;
+  try{const opt=isV?{type:/webm/i.test(f.type+f.name)?'video/webm':'video/mp4'}:(f.type?undefined:{type:/png$/i.test(f.name)?'image/png':/webp$/i.test(f.name)?'image/webp':'image/jpeg'});
+   const r=await S.assets.upload(f,opt);if(okId(r.id))pMedia.push({id:r.id,type:isV?'video':'img'})}
+  catch(e){toast(e&&e.code==='too_large'?f.name+' is too large.':e&&e.code==='unsupported_type'?'Only JPG, PNG, WebP, MP4 or WebM files can be added.':e&&e.code==='quota_or_state'?'Storage is full. Remove some old files first.':f.name+' could not be uploaded.')}
+  const box=$('#pMedia');if(box)box.innerHTML=mediaHtml()}
+ if(sv)sv.disabled=false;
+}
+async function bulkDel(ids,btn){
+ if(!ids.length)return;document.querySelectorAll('#drawer button').forEach(b=>b.disabled=true);let done=0,fail=0;
+ for(const id of ids){try{await S.db.doc('products/'+id).delete();done++}catch(e){fail++}if(btn)btn.textContent='Deleting '+(done+fail)+' of '+ids.length+'…'}
+ closeD();S.pq='';S.pcat='';renderAdmin();toast(fail?`Deleted ${done}. ${fail} could not be deleted, please try again.`:`Deleted ${pl(done,'product')}`);
+}
+async function saveProd(){
+ const f=$('#pForm'),id=f.dataset.id,v=s=>$(s).value.trim(),[z,c]=formLists();
+ let vstock={},stock;
+ if(z.length||c.length){(z.length?z:['']).forEach(s=>(c.length?c:['']).forEach(x=>{vstock[vk(s,x)]=Math.max(0,Math.round(+pV[vk(s,x)]||0))}));stock=Object.values(vstock).reduce((a,n)=>a+n,0)}
+ else stock=Math.max(0,Math.round(+(pV['|'])||0));
+ const im=pMedia.filter(m=>m.type==='img').map(m=>m.id);
+ const d={seoTitle:v('#fSeoT'),seoDesc:v('#fSeoD'),keywords:v('#fKw').split(',').map(x=>x.trim()).filter(Boolean).join(', '),alt:v('#fAlt'),slug:slug(v('#fName')).slice(0,48)+'-'+(id||Math.random().toString(36).slice(2,8)).slice(-6).toLowerCase(),name:v('#fName'),cat:v('#fCat'),for:$('#fFor .on')?.dataset.v||'',price:+v('#fPrice')||0,sale:+v('#fSale')||0,stock,vstock,active:$('#fActive').classList.contains('on'),newArrival:$('#fNew').classList.contains('on'),sizes:z,colors:c,desc:v('#fDesc'),
+  thumb:pThumb||'',media:pMedia,imgs:[...new Set([pThumb,...im].filter(Boolean))],img:pThumb||im[0]||''};
+ if(!d.name||!d.cat||!d.price){$('#pErr').textContent='Please add a name, category and price.';return}
+ if(!d.for){$('#pErr').textContent='Please choose who this product is for: Women, Men, Kids or Unisex.';return}
+ if(d.sale&&d.sale>=d.price){$('#pErr').textContent='Sale price should be lower than the price.';return}
+ $('#pSave').disabled=true;
+ try{if(id){const old=S.prods.find(x=>x.id===id)||{};const{id:_,...rest}=old;await S.db.doc('products/'+id).set({...rest,...d})}else await S.db.collection('products').add({...d,created:Date.now()});closeD();toast('Product saved')}
+ catch(e){$('#pSave').disabled=false;$('#pErr').textContent='Could not save. Please try again.'}
+}
+function aCats(){
+ const ms=mains();if(!catById(S.selCat)||catById(S.selCat).parent)S.selCat=ms[0]?.id||'';const m=catById(S.selCat);
+ const count=id=>S.prods.filter(p=>inCat(p,id)).length;
+ return`<div class="ah"><h1>Categories</h1></div><div class="cpane">
+ <div class="box clist"><div class="box-h"><h2>Main categories</h2></div>${ms.map(c=>`<button class="cm ${c.id===S.selCat?'on':''}" data-act="selcat" data-id="${esc(c.id)}">${esc(c.name)}<small>${pl(subsOf(c.id).length,'type')}</small></button>`).join('')}
+  <form class="addrow" id="addMain" novalidate><input id="newMain" placeholder="New category, e.g. Bags"><button class="btn sm dark">Add</button></form></div>
+ ${m?`<div class="box"><div class="box-h"><h2>${esc(m.name)}</h2><div style="display:flex;gap:6px"><button class="btn sm lite" data-act="cmove" data-id="${esc(m.id)}" data-d="-1" aria-label="Move up" ${ms[0]===m?'disabled':''}>↑</button><button class="btn sm lite" data-act="cmove" data-id="${esc(m.id)}" data-d="1" aria-label="Move down" ${ms[ms.length-1]===m?'disabled':''}>↓</button></div></div>
+  <form class="form" id="renMain" novalidate><div class="fg"><div><label for="mName">Name</label><div style="display:flex;gap:8px"><input id="mName" value="${esc(m.name)}"><button class="btn sm lite" style="min-height:44px">Save</button></div></div>
+   <div><label>Tile photo</label><div style="display:flex;gap:10px;align-items:center"><div class="th" style="width:44px;height:56px">${okId(m.img)?`<img src="${blob(m.img)}" alt="">`:HANGER}</div>${S.assets?`<label class="btn sm lite" style="position:relative;margin:0">Upload<input type="file" id="catImgIn" accept="image/png,image/jpeg,image/webp" style="position:absolute;inset:0;opacity:0"></label>`:''}${okId(m.img)?'<button type="button" class="link" data-act="catimgrm">Remove</button>':''}</div></div></div></form>
+  <div class="box-h" style="border-top:1px solid var(--line)"><h2>Types in ${esc(m.name)}</h2><span class="mute" style="font-size:14px">${pl(count(m.id),'product')}</span></div>
+  ${subsOf(m.id).map(s=>`<div class="trow"><span>${esc(s.name)} <span class="mute" style="font-size:13px">· ${pl(count(s.id),'product')}</span></span><button class="btn sm lite" data-act="cren" data-id="${esc(s.id)}">Rename</button><button class="btn sm red" data-act="cdel" data-id="${esc(s.id)}">Delete</button></div>`).join('')||'<div class="trow mute">No types yet.</div>'}
+  <form class="addrow" id="addSub" novalidate><input id="newSub" placeholder="New type, e.g. Party Wear"><button class="btn sm dark">Add type</button></form>
+  <div style="padding:6px 18px 18px"><button class="btn sm red" data-act="cdel" data-id="${esc(m.id)}">Delete ${esc(m.name)}</button></div></div>`:'<div class="box"><div class="empty" style="background:none">No categories yet. Add your own on the left, or start with the usual ones and edit them later.<div style="margin-top:14px"><button class="btn sm dark" data-act="seedcats">Add starter categories</button></div></div></div>'}</div>`;
+}
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'c';
+async function addCat(name,parent){
+ name=name.trim();if(!name)return;let id=(parent?parent+'-':'')+slug(name);if(catById(id))id+='-'+Date.now().toString(36).slice(-4);
+ const sib=parent?subsOf(parent):mains();
+ try{await S.db.doc('categories/'+id).set({name,parent:parent||'',order:(sib.length?Math.max(...sib.map(c=>+c.order||0)):0)+1});if(!parent)S.selCat=id;toast('Added '+name)}catch(e){toast('Could not add. Please try again.')}
+}
+async function delCat(id,btn){
+ const c=catById(id);if(!c)return;if(subsOf(id).length)return toast('Delete the types inside '+c.name+' first.');
+ if(S.prods.some(p=>p.cat===id))return toast('Move or delete the products in '+c.name+' first.');
+ if(!armed(btn))return;try{await S.db.doc('categories/'+id).delete();toast('Deleted '+c.name)}catch(e){toast('Could not delete.')}
+}
+async function moveCat(id,dir){
+ const ms=mains(),i=ms.findIndex(m=>m.id===id),j=i+dir;if(j<0||j>=ms.length)return;[ms[i],ms[j]]=[ms[j],ms[i]];
+ try{for(let k=0;k<ms.length;k++)if(+ms[k].order!==k+1)await S.db.doc('categories/'+ms[k].id).update({order:k+1})}catch(e){toast('Could not reorder.')}
+}
+function armed(btn){if(btn.dataset.armed)return true;const t=btn.textContent;btn.dataset.armed=1;btn.textContent='Tap again to confirm';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000);return false}
+function aSettings(){
+ const s=S.set,f=(id,lab,val,ph='',type='text',hint='')=>`<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}">${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+ return`<div class="ah"><h1>Settings</h1></div><form id="setForm" novalidate style="display:grid;gap:16px;max-width:820px">
+ <div class="box"><div class="box-h"><h2>Store details</h2></div><div class="form fg">${f('sName','Store name',s.name)}${f('sTag','Tagline',s.tagline)}<div class="full">${f('sAnn','Announcement bar',s.ann,'e.g. Free delivery over Rs 5,000','text','The black strip at the very top of the shop.')}</div></div></div>
+ <div class="box"><div class="box-h"><h2>Homepage banner</h2></div><div class="form fg">${f('sHT','Banner heading',s.heroTitle)}${f('sHX','Banner text',s.heroText)}
+  <div class="full"><label>Banner photo</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="th" style="width:150px;height:72px">${okId(s.heroImg)?`<img src="${blob(s.heroImg)}" alt="">`:HANGER}</div>
+   ${S.assets?`<label class="btn sm lite" style="position:relative;margin:0">Upload photo<input type="file" id="heroIn" accept="image/png,image/jpeg,image/webp" style="position:absolute;inset:0;opacity:0"></label>`:''}${okId(s.heroImg)?'<button type="button" class="link" data-act="herorm">Remove</button>':''}</div><div class="hint">A wide photo works best (about 1800 × 800).</div></div></div></div>
+ <div class="box"><div class="box-h"><h2>Payments</h2></div><div class="form fg">${f('sEp','Easypaisa number',s.epNumber,'03XX XXXXXXX','text','Leave empty to turn Easypaisa off at checkout.')}${f('sEpT','Easypaisa account title',s.epTitle,'Name on the account')}</div></div>
+ <div class="box"><div class="box-h"><h2>Delivery and contact</h2></div><div class="form fg">${f('sFee','Delivery charge (Rs)',s.fee,'250','number')}${f('sFree','Free delivery over (Rs)',s.freeOver,'5000','number','Use 0 to always charge delivery.')}${f('sWa','WhatsApp number',s.whatsapp,'03XX XXXXXXX')}</div></div>
+ <div class="box"><div class="box-h"><h2>Website and Google</h2></div><div class="form fg"><div class="full">${f('sUrl','Website address',s.siteUrl||((window.APP_CONFIG||{}).storeUrl||''),'https://yourname.github.io/boutique-store/','url','Used for Google: sitemap, product links and previews.')}</div></div></div>
+ ${window.APP_AI_SAVE?`<div class="box"><div class="box-h"><h2>AI writer (Google Gemini, free)</h2></div><div class="form"><div class="hint" style="margin-top:8px">Get a free key at aistudio.google.com → Get API key → Create API key. It is saved privately: only you can read it.</div>
+  <div class="fg"><div><label for="aiKey">Gemini API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="${(window.APP_AI_STATE||{}).hasKey?'Saved. Type a new one to replace it':'Paste your key'}"></div><div><label for="aiModel">Model</label><input id="aiModel" value="${esc((window.APP_AI_STATE||{}).model||'gemini-flash-latest')}"><div class="hint">Leave as it is unless Google retires it.</div></div></div></div></div>`:''}
+ <div><p class="err" id="sErr"></p><button class="btn dark">Save settings</button></div></form>`;
+}
+async function saveSet(patch){try{await S.db.doc('store/settings').set({...S.set,...patch});return true}catch(e){toast('Could not save. Please try again.');return false}}
+async function upOne(file){if(!S.assets)return'';if(file.size>10e6){toast('Photo must be under 10 MB.');return''}toast('Uploading photo…');try{const r=await S.assets.upload(file);return okId(r.id)?r.id:''}catch(e){toast('Upload failed.');return''}}
+
+/* ================= RATINGS ================= */
+const stars=(v,cls='')=>`<span class="stars ${cls}" role="img" aria-label="${(+v).toFixed(1)} out of 5 stars"><span class="s0">${STAR.repeat(5)}</span><span class="s1" style="width:${Math.max(0,Math.min(100,v/5*100))}%">${STAR.repeat(5)}</span></span>`;
+const revsOf=pid=>S.revDocs.flatMap(d=>{const x=d.r&&typeof d.r==='object'?d.r[pid]:null;return x&&+x.stars>=1?[{...x,stars:Math.min(5,Math.max(1,Math.round(+x.stars))),uid:d.uid}]:[]}).sort((a,b)=>(+b.at||0)-(+a.at||0));
+const rating=pid=>{const L=revsOf(pid);return{n:L.length,avg:L.length?L.reduce((a,x)=>a+x.stars,0)/L.length:0}};
+const rateLine=pid=>{const{n,avg}=rating(pid);return`<div class="rline" id="rline">${n?`${stars(avg,'lg')}<b style="font-weight:500">${avg.toFixed(1)}</b><button class="link" data-act="toRev">${pl(n,'review')}</button>`:`${stars(0,'lg')}<button class="link" data-act="toRev">Be the first to review</button>`}</div>`};
+function revHtml(pid){
+ const L=revsOf(pid),{n,avg}=rating(pid),mine=S.uid?L.find(x=>x.uid===S.uid):null;
+ const dist=[5,4,3,2,1].map(k=>{const c=L.filter(x=>x.stars===k).length;return`<div><span>${k} ★</span><i><b style="width:${n?c/n*100:0}%"></b></i><span class="mute">${c}</span></div>`}).join('');
+ return`<section class="revs" id="revs" data-pid="${esc(pid)}"><h2 class="rh">Customer reviews</h2>
+ ${n?`<div class="rbig"><div><div class="avg">${avg.toFixed(1)}</div>${stars(avg,'lg')}<div class="mute" style="font-size:14px;margin-top:4px">${pl(n,'review')}</div></div><div class="dist">${dist}</div></div>`:'<p class="mute" style="margin:0 0 14px">No reviews yet. Bought this? Tell other customers what you think.</p>'}
+ ${S.db&&S.uid?`<form id="revForm" class="rform" data-pid="${esc(pid)}" novalidate><label style="margin-top:0">${mine?'Update your review':'Write a review'}</label>
+  <div class="pick" id="pick" data-v="${mine?mine.stars:0}" role="group" aria-label="Your rating">${[1,2,3,4,5].map(k=>`<button type="button" data-act="pick" data-id="${k}" class="${mine&&k<=mine.stars?'on':''}" aria-label="${k} star${k>1?'s':''}">${STAR}</button>`).join('')}</div>
+  <label for="rvName">Your name</label><input id="rvName" maxlength="60" value="${esc(mine?.name||'')}">
+  <label for="rvText">Your review</label><textarea id="rvText" rows="3" maxlength="1000" placeholder="Quality, fit, delivery…">${esc(mine?.text||'')}</textarea>
+  <p class="err" id="rvErr"></p><button class="btn dark sm">${mine?'Update review':'Post review'}</button></form>`:'<p class="mute" style="font-size:14px">Reviews are not available right now.</p>'}
+ ${L.map(x=>`<div class="rev"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${stars(x.stars)}<b style="font-weight:500">${esc(x.name||'Customer')}</b><span class="mute" style="font-size:13px">${x.at?new Date(+x.at).toLocaleDateString():''}</span></div>${x.text?`<p style="margin:6px 0 0;white-space:pre-line">${esc(x.text)}</p>`:''}</div>`).join('')}</section>`;
+}
+async function saveReview(f){
+ const pid=f.dataset.pid,st=+$('#pick').dataset.v,name=$('#rvName').value.trim(),text=$('#rvText').value.trim(),err=m=>{$('#rvErr').textContent=m};
+ if(!st)return err('Please tap the stars to choose a rating.');if(!name)return err('Please add your name.');
+ const btn=f.querySelector('button.dark');btn.disabled=true;
+ try{const ref=S.db.doc('reviews/'+S.uid),snap=await ref.get(),r={...(snap.exists?(snap.data().r||{}):{})};r[pid]={stars:st,name:name.slice(0,60),text:text.slice(0,1000),at:Date.now()};
+  await ref.set({r});toast('Thank you for your review');}
+ catch(e){btn.disabled=false;err(e&&e.code==='invalid_argument'?'Reviews cannot be posted from this account.':'Could not post your review. Please try again.')}
+}
+
+/* ================= MOTION ================= */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -30px 0px'}):null;
+let lastKey='';
+function animate(root,key){
+ const fresh=key!==lastKey;lastKey=key;root.classList.toggle('pg',fresh);
+ root.querySelectorAll('.sec-h,.tile,.card,.perks,.ptitle,.types,.tbar,.co,.done').forEach(el=>{el.classList.add('rv');
+  if(!fresh||!io){el.classList.add('in');return}
+  if(el.classList.contains('card')||el.classList.contains('tile')){const sib=[...el.parentElement.children].indexOf(el);el.style.transitionDelay=(sib%4)*80+'ms'}
+  io.observe(el)});
+}
+
+/* ================= REPORTS ================= */
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const fmtD=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const pDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+function range(){
+ const now=new Date(),sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=864e5;let a,b=new Date(+sod+day),label;
+ switch(S.rp){
+  case'today':a=sod;label='Today, '+fmtD(a);break;
+  case'7':a=new Date(+sod-6*day);label='Last 7 days ('+fmtD(a)+' to '+fmtD(sod)+')';break;
+  case'last':a=new Date(now.getFullYear(),now.getMonth()-1,1);b=new Date(now.getFullYear(),now.getMonth(),1);label=a.toLocaleDateString(undefined,{month:'long',year:'numeric'});break;
+  case'year':a=new Date(now.getFullYear(),0,1);label='Year '+now.getFullYear()+' (to date)';break;
+  case'all':a=new Date(2000,0,1);label='All time';break;
+  case'custom':a=S.rFrom?pDate(S.rFrom):new Date(2000,0,1);if(S.rTo)b=new Date(+pDate(S.rTo)+day);label=(S.rFrom?fmtD(a):'Beginning')+' to '+(S.rTo?fmtD(pDate(S.rTo)):'today');break;
+  default:a=new Date(now.getFullYear(),now.getMonth(),1);label=now.toLocaleDateString(undefined,{month:'long',year:'numeric'})+' (to date)';
+ }
+ return{a:+a,b:+b,label};
+}
+function series(os,a,b){
+ const day=864e5,t0=new Date();t0.setHours(0,0,0,0);const end=Math.min(b,+t0+day);
+ let s=(S.rp==='all'||(S.rp==='custom'&&!S.rFrom))?(os.length?Math.min(...os.map(o=>o.at)):end-day):a;
+ const sd=new Date(s);sd.setHours(0,0,0,0);s=+sd;const out=[],tot=(x,y)=>os.filter(o=>o.at>=x&&o.at<y).reduce((q,o)=>q+(+o.total||0),0);
+ if((end-s)/day<=62){for(let t=s;t<end;t+=day)out.push({l:new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),v:tot(t,t+day)})}
+ else{let d=new Date(sd.getFullYear(),sd.getMonth(),1);while(+d<end&&out.length<240){const n=new Date(d.getFullYear(),d.getMonth()+1,1);out.push({l:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),v:tot(+d,+n)});d=n}}
+ return out;
+}
+function calc(){
+ const{a,b,label}=range(),all=allOrders().filter(o=>o.at>=a&&o.at<b),os=all.filter(o=>o.status!=='Cancelled');
+ const sum=(L,f)=>L.reduce((x,o)=>x+(+f(o)||0),0);
+ const sales=sum(os,o=>o.total),recv=sum(os.filter(o=>o.paid),o=>o.total);
+ const items=os.flatMap(o=>o.items||[]),byP={};
+ items.forEach(i=>{const k=String(i.id);byP[k]=byP[k]||{qty:0,amt:0,name:i.name};byP[k].qty+=+i.qty||0;byP[k].amt+=(+i.price||0)*(+i.qty||0)});
+ const rows=S.prods.map(p=>({name:p.name,cat:catPathF(p),qty:byP[p.id]?.qty||0,amt:byP[p.id]?.amt||0,stock:+p.stock||0,price:price(p),val:(+p.stock||0)*price(p)}));
+ Object.keys(byP).filter(k=>!S.prods.some(p=>p.id===k)).forEach(k=>rows.push({name:byP[k].name+' (removed)',cat:'-',qty:byP[k].qty,amt:byP[k].amt,stock:0,price:0,val:0}));
+ rows.sort((x,y)=>y.amt-x.amt||y.qty-x.qty||String(x.name).localeCompare(y.name));
+ const byC={};mains().forEach(m=>byC[m.id]={name:m.name,qty:0,amt:0});byC._={name:'Other',qty:0,amt:0};
+ items.forEach(i=>{const p=S.prods.find(x=>x.id===i.id),c=p?catById(p.cat):null,m=c?(c.parent||c.id):'_',k=byC[m]?m:'_';byC[k].qty+=+i.qty||0;byC[k].amt+=(+i.price||0)*(+i.qty||0)});
+ const cats=Object.entries(byC).filter(([k,c])=>k!=='_'||c.qty).map(([,c])=>c);
+ const byG={};[...GENDERS,'Not set'].forEach(x=>byG[x]={name:x,qty:0,amt:0});
+ items.forEach(i=>{const p=S.prods.find(x=>x.id===i.id),k=GENDERS.includes(i.for)?i.for:(p&&forOf(p))||'Not set';byG[k].qty+=+i.qty||0;byG[k].amt+=(+i.price||0)*(+i.qty||0)});
+ const gens=Object.values(byG).filter(x=>x.qty||x.name!=='Not set');
+ const cod=os.filter(o=>o.pay==='cod'),ep=os.filter(o=>o.pay!=='cod');
+ const st=(S.stats||[]).filter(x=>{const t=+pDate(x.id);return t>=a&&t<b}),vis=st.reduce((q,x)=>q+(+x.visits||0),0),uni=st.reduce((q,x)=>q+(+x.uniques||0),0);
+ return{vis,uni,label,all,os,gens,canc:all.length-os.length,sales,prodSales:sum(os,o=>o.sub),deliv:sum(os,o=>o.del),recv,pend:sales-recv,sold:sum(items,i=>i.qty),rows,cats,
+  cod:cod.length,codAmt:sum(cod,o=>o.total),ep:ep.length,epAmt:sum(ep,o=>o.total),stockQty:sum(S.prods,p=>p.stock),stockVal:sum(S.prods,p=>(+p.stock||0)*price(p)),
+  outs:S.prods.filter(p=>(+p.stock||0)<=0),low:S.prods.filter(p=>(+p.stock||0)>0&&(+p.stock||0)<=3),series:series(os,a,b)};
+}
+function summaryPairs(R){return[['Visits',String(R.vis)],['Unique visitors',String(R.uni)],['Visitors who ordered',R.uni?(R.os.length/R.uni*100).toFixed(1)+'%':'-'],['Total sales',rs(R.sales)],['Orders',String(R.os.length)],['Items sold',String(R.sold)],['Average order',rs(R.os.length?R.sales/R.os.length:0)],
+ ['Payments received',rs(R.recv)],['Payment pending',rs(R.pend)],['Product sales',rs(R.prodSales)],['Delivery charges',rs(R.deliv)],
+ ['Cash on delivery ('+pl(R.cod,'order')+')',rs(R.codAmt)],['Easypaisa ('+pl(R.ep,'order')+')',rs(R.epAmt)],['Cancelled orders',String(R.canc)],['Stock value',rs(R.stockVal)]]}
+function aReviews(){
+ const all=S.revDocs.flatMap(d=>Object.entries(d.r&&typeof d.r==='object'?d.r:{}).filter(([,x])=>x&&+x.stars>=1).map(([pid,x])=>({...x,pid,uid:d.uid,stars:Math.min(5,Math.max(1,Math.round(+x.stars)))}))).sort((a,b)=>(+b.at||0)-(+a.at||0));
+ const avg=all.length?all.reduce((a,x)=>a+x.stars,0)/all.length:0,F=S.rfl||{},rp=[...new Set(all.map(x=>x.pid))];
+ let V=all;if(F.stars==='low')V=V.filter(x=>x.stars<=2);else if(F.stars)V=V.filter(x=>x.stars===+F.stars);if(F.pid)V=V.filter(x=>x.pid===F.pid);
+ if(S.rq){const q=S.rq.toLowerCase();V=V.filter(x=>(String(x.name||'')+' '+String(x.text||'')).toLowerCase().includes(q))}
+ if(F.sort==='old')V=[...V].reverse();else if(F.sort==='lo')V=[...V].sort((a,b)=>a.stars-b.stars);else if(F.sort==='hi')V=[...V].sort((a,b)=>b.stars-a.stars);
+ return`<div class="ah"><h1>Reviews</h1></div>
+ <div class="cards"><div class="kpi"><span>Total reviews</span><b>${all.length}</b></div><div class="kpi"><span>Average rating</span><b>${all.length?avg.toFixed(1)+' ★':'-'}</b></div><div class="kpi"><span>Low ratings (1 to 2 stars)</span><b>${all.filter(x=>x.stars<=2).length}</b></div></div>
+ <div class="box">${all.length?`<div class="filt"><input type="search" id="rq" placeholder="Search name or words in the review" value="${esc(S.rq||'')}">${fsel('rfl.stars','Rating',[['','Any rating'],['5','5 stars'],['4','4 stars'],['3','3 stars'],['2','2 stars'],['1','1 star'],['low','Low (1 to 2 stars)']])}${rp.length>1?fsel('rfl.pid','Product',[['','All products'],...rp.map(id=>[id,(S.prods.find(q=>q.id===id)||{}).name||'Deleted product'])]):''}${fsel('rfl.sort','Sort',[['new','Newest first'],['old','Oldest first'],['lo','Lowest rating first'],['hi','Highest rating first']])}<span class="mute" style="font-size:14px;margin-left:auto">${pl(V.length,'review')}</span>${anyF('rfl')||S.rq?'<button class="link" data-act="aclear" data-id="rfl">Clear filters</button>':''}</div>`:''}${V.length?`<table class="stack"><thead><tr><th>Product</th><th>Rating</th><th>Review</th><th>Date</th><th></th></tr></thead><tbody>${V.map(x=>{const p=S.prods.find(q=>q.id===x.pid);
+  return`<tr><td data-l="Product"><div class="pn">${p?thumb(p):'<div class="th">'+HANGER+'</div>'}<div><b>${esc(p?p.name:'Deleted product')}</b></div></div></td><td data-l="Rating" style="white-space:nowrap">${stars(x.stars)}</td>
+  <td data-l="Review"><b style="font-weight:500">${esc(x.name||'Customer')}</b>${x.text?`<div style="white-space:pre-line">${esc(x.text)}</div>`:''}</td><td data-l="Date" style="white-space:nowrap">${x.at?new Date(+x.at).toLocaleDateString():''}</td>
+  <td class="n"><button class="btn sm red" data-act="revdel" data-id="${esc(x.uid+'|'+x.pid)}">Remove</button></td></tr>`}).join('')}</tbody></table>`:`<div class="empty" style="background:none">${all.length?'No reviews match these filters.':'No reviews yet. Reviews customers write on product pages appear here.'}</div>`}</div>`;
+}
+function aReport(){
+ const R=calc(),s=S.set,max=Math.max(1,...R.series.map(x=>x.v)),sr=R.series,n=sr.length;
+ const opts=[['today','Today'],['7','Last 7 days'],['month','This month'],['last','Last month'],['year','This year'],['all','All time'],['custom','Custom dates']];
+ const tq=R.rows.reduce((a,r)=>a+r.qty,0),ta=R.rows.reduce((a,r)=>a+r.amt,0),ts=R.rows.reduce((a,r)=>a+r.stock,0),tv=R.rows.reduce((a,r)=>a+r.val,0);
+ const ca=R.cats.reduce((a,c)=>a+c.amt,0);
+ return`<div class="ah"><h1>Reports</h1><button class="btn sm lite" data-act="csv">Download Excel (CSV)</button><button class="btn sm dark" data-act="pdf">Download PDF</button></div>
+ <div class="box" style="margin-bottom:18px"><div class="filt" style="border:0"><label style="margin:0" for="rp">Period</label><select id="rp">${opts.map(([v,t])=>`<option value="${v}" ${S.rp===v?'selected':''}>${t}</option>`).join('')}</select>
+  ${S.rp==='custom'?`<label style="margin:0" for="rFrom">From</label><input type="date" id="rFrom" value="${esc(S.rFrom)}" style="width:auto"><label style="margin:0" for="rTo">To</label><input type="date" id="rTo" value="${esc(S.rTo)}" style="width:auto">`:''}
+  <span class="mute" style="font-size:13px;margin-left:auto">Download the PDF to print it.</span></div></div>
+ <article class="paper" id="paper">
+  <header><div><div style="font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:14px">${esc(s.name||DEF.name)}</div><h1 style="font-size:clamp(24px,3vw,30px);font-weight:400;margin-top:6px">Sales and stock report</h1></div>
+   <div style="text-align:right;font-size:14px"><b style="font-weight:500">${esc(R.label)}</b><div class="mute">Made on ${fmtD(Date.now())}</div></div></header>
+  <div class="sumg">${summaryPairs(R).map(([k,v])=>`<div><span>${k}</span><b class="price">${esc(v)}</b></div>`).join('')}</div>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">Cancelled orders are left out of every total. Total sales include delivery charges. Stock value is today's stock at today's selling price.</p>
+  <h2>Sales over time</h2>
+  ${R.sales?`<div class="chart"><div class="yl"><span>${rs(max)}</span><span>${rs(max/2)}</span><span>0</span></div><div class="bars">${sr.map(x=>`<div style="height:${x.v/max*100}%" title="${esc(x.l)}: ${rs(x.v)}"></div>`).join('')}</div>
+   <div class="xl"><span>${esc(sr[0]?.l||'')}</span>${n>2?`<span>${esc(sr[Math.floor(n/2)].l)}</span>`:''}<span>${esc(sr[n-1]?.l||'')}</span></div></div>`:'<p class="mute">No sales in this period.</p>'}
+  <h2>Sales for Women, Men and Kids</h2>
+  <table class="rt stack"><thead><tr><th>For</th><th class="n">Items sold</th><th class="n">Sales</th><th class="n">Share</th></tr></thead><tbody>${R.gens.map(c=>`<tr><td data-l="For">${esc(c.name)}</td><td class="n" data-l="Items sold">${c.qty}</td><td class="n" data-l="Sales">${rs(c.amt)}</td><td class="n" data-l="Share">${ca?Math.round(c.amt/ca*100):0}%</td></tr>`).join('')}</tbody></table>
+  <h2>Sales by category</h2>
+  <table class="rt stack"><thead><tr><th>Category</th><th class="n">Items sold</th><th class="n">Sales</th><th class="n">Share</th></tr></thead><tbody>${R.cats.map(c=>`<tr><td data-l="Category">${esc(c.name)}</td><td class="n" data-l="Items sold">${c.qty}</td><td class="n" data-l="Sales">${rs(c.amt)}</td><td class="n" data-l="Share">${ca?Math.round(c.amt/ca*100):0}%</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td class="n">${R.cats.reduce((a,c)=>a+c.qty,0)}</td><td class="n">${rs(ca)}</td><td class="n">${ca?'100%':'0%'}</td></tr></tfoot></table>
+  <h2>Products: sold and in stock</h2>
+  <table class="rt stack"><thead><tr><th>Product</th><th>Category</th><th class="n">Sold</th><th class="n">Sales</th><th class="n">In stock</th><th class="n">Stock value</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td data-l="Product">${esc(r.name)}</td><td data-l="Category">${esc(r.cat)}</td><td class="n" data-l="Sold">${r.qty}</td><td class="n" data-l="Sales">${rs(r.amt)}</td><td class="n" data-l="In stock" style="${r.stock<=3?'color:var(--sale)':''}">${r.stock}</td><td class="n" data-l="Stock value">${rs(r.val)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td></td><td class="n">${tq}</td><td class="n">${rs(ta)}</td><td class="n">${ts}</td><td class="n">${rs(tv)}</td></tr></tfoot></table>
+  <h2>Stock summary</h2>
+  <div class="sumg">${[['Pieces in stock',String(R.stockQty)],['Stock value',rs(R.stockVal)],['Out of stock',pl(R.outs.length,'product')],['Low stock (1 to 3)',pl(R.low.length,'product')]].map(([k,v])=>`<div><span>${k}</span><b class="price">${esc(v)}</b></div>`).join('')}</div>
+  ${R.outs.length?`<p style="font-size:14px;margin:10px 0 0"><b style="font-weight:500">Out of stock:</b> ${R.outs.map(p=>esc(p.name)).join(', ')}</p>`:''}
+  <h2>Orders in this period</h2>
+  ${R.all.length?`<table class="rt stack"><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Payment</th><th>Status</th><th class="n">Total</th></tr></thead><tbody>${R.all.map(o=>`<tr><td data-l="Date">${new Date(o.at).toLocaleDateString()}</td><td data-l="Order">${esc(o.id)}</td><td data-l="Customer">${esc(o.name)}, ${esc(o.city)}</td><td data-l="Payment">${o.pay==='cod'?'COD':'Easypaisa'}${o.paid?' (paid)':''}</td><td data-l="Status">${esc(o.status)}</td><td class="n" data-l="Total" style="${o.status==='Cancelled'?'text-decoration:line-through;color:var(--mute)':''}">${rs(o.total)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td></td><td>${pl(R.os.length,'order')}</td><td></td><td></td><td class="n">${rs(R.sales)}</td></tr></tfoot></table>`:'<p class="mute">No orders in this period.</p>'}
+ </article>`;
+}
+function csvOf(R){
+ const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return/[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},row=a=>a.map(q).join(',');
+ const L=[row([(S.set.name||DEF.name)+' - Sales and stock report']),row(['Period',R.label]),row(['Made on',new Date().toLocaleString()]),'',row(['SUMMARY']),...summaryPairs(R).map(row),'',
+  row(['SALES FOR WOMEN, MEN AND KIDS']),row(['For','Items sold','Sales (Rs)']),...R.gens.map(c=>row([c.name,c.qty,Math.round(c.amt)])),'',
+  row(['SALES BY CATEGORY']),row(['Category','Items sold','Sales (Rs)']),...R.cats.map(c=>row([c.name,c.qty,Math.round(c.amt)])),'',
+  row(['PRODUCTS']),row(['Product','Category','Sold','Sales (Rs)','In stock','Price (Rs)','Stock value (Rs)']),...R.rows.map(r=>row([r.name,r.cat,r.qty,Math.round(r.amt),r.stock,Math.round(r.price),Math.round(r.val)])),'',
+  row(['ORDERS']),row(['Date','Order','Customer','Phone','City','Payment','Paid','Status','Total (Rs)']),...R.all.map(o=>row([new Date(o.at).toLocaleDateString(),o.id,o.name,o.phone,o.city,o.pay==='cod'?'COD':'Easypaisa',o.paid?'Yes':'No',o.status,Math.round(+o.total||0)]))];
+ return'﻿'+L.join('\r\n');
+}
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function makePdf(R){
+ if(!window.jspdf){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}
+ const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),t=v=>String(v??'').replace(/[^\x20-\x7E]/g,c=>c==='–'||c==='—'?'-':'');
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(t((S.set.name||DEF.name).toUpperCase()),40,50);
+ doc.setFont('helvetica','normal');doc.setFontSize(20);doc.text('Sales and stock report',40,76);
+ doc.setFontSize(10);doc.text(t(R.label),W-40,50,{align:'right'});doc.setTextColor(110);doc.text('Made on '+t(new Date().toLocaleString()),W-40,66,{align:'right'});doc.setTextColor(0);
+ doc.setLineWidth(1.2);doc.line(40,88,W-40,88);
+ let y=96;const T=(title,head,body,foot,right)=>{y=(doc.lastAutoTable?doc.lastAutoTable.finalY:y)+26;if(y>760){doc.addPage();y=50}
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,40,y);
+  const cs={};(right||[]).forEach(i=>cs[i]={halign:'right'});
+  doc.autoTable({startY:y+8,head:[head],body:body.map(r=>r.map(t)),foot:foot?[foot.map(t)]:undefined,theme:'grid',columnStyles:cs,styles:{fontSize:9,cellPadding:5,lineColor:[225,223,220]},headStyles:{fillColor:[17,17,17]},footStyles:{fillColor:[242,241,238],textColor:20,fontStyle:'bold'},margin:{left:40,right:40}})};
+ T('Summary',['Measure','Value'],summaryPairs(R),null,[1]);
+ T('Sales for Women, Men and Kids',['For','Items sold','Sales'],R.gens.map(c=>[c.name,c.qty,rs(c.amt)]),null,[1,2]);
+ T('Sales by category',['Category','Items sold','Sales'],R.cats.map(c=>[c.name,c.qty,rs(c.amt)]),['Total',R.cats.reduce((a,c)=>a+c.qty,0),rs(R.cats.reduce((a,c)=>a+c.amt,0))],[1,2]);
+ T('Products: sold and in stock',['Product','Category','Sold','Sales','In stock','Stock value'],R.rows.map(r=>[r.name,r.cat,r.qty,rs(r.amt),r.stock,rs(r.val)]),
+  ['Total','',R.rows.reduce((a,r)=>a+r.qty,0),rs(R.rows.reduce((a,r)=>a+r.amt,0)),R.rows.reduce((a,r)=>a+r.stock,0),rs(R.rows.reduce((a,r)=>a+r.val,0))],[2,3,4,5]);
+ if(R.all.length)T('Orders in this period',['Date','Order','Customer','Payment','Status','Total'],R.all.map(o=>[new Date(o.at).toLocaleDateString(),o.id,o.name+', '+o.city,(o.pay==='cod'?'COD':'Easypaisa')+(o.paid?' (paid)':''),o.status,rs(o.total)]),['Total','',R.os.length+' orders','','',rs(R.sales)],[5]);
+ const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(130);doc.text('Page '+i+' of '+pages,W-40,820,{align:'right'})}
+ return doc.output('arraybuffer');
+}
+
+/* ================= VISITORS ================= */
+const todayId=()=>ymd(new Date());
+function trackOn(){if(S.admin||S.mode!=='store')return false;try{if(localStorage.getItem('bt_admin')==='1')return false}catch(e){}return true}
+async function inc(fields){
+ if(!S.db||!trackOn())return;
+ if(window.APP_INC){try{await window.APP_INC('stats/'+todayId(),fields)}catch(e){}return}
+ try{const ref=S.db.doc('stats/'+todayId()),s=await ref.get(),d=s.exists?JSON.parse(JSON.stringify(s.data())):{};
+  for(const[k,n]of Object.entries(fields)){const ks=k.split('.');let o=d;for(let i=0;i<ks.length-1;i++){if(!o[ks[i]]||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]]}const l=ks[ks.length-1];o[l]=(+o[l]||0)+n}
+  await ref.set(d)}catch(e){}
+}
+function srcOf(){
+ let u='';try{u=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase()}catch(e){}
+ const r=(document.referrer||'').toLowerCase(),ua=navigator.userAgent||'',t=u+' '+r;
+ if(/instagram/.test(t)||/Instagram/.test(ua))return'instagram';if(/facebook|fbclid|\bfb\b/.test(t)||/FBAN|FBAV/.test(ua))return'facebook';
+ if(/whatsapp|wa\.me/.test(t)||/WhatsApp/i.test(ua))return'whatsapp';if(/tiktok/.test(t)||/TikTok|musical_ly/i.test(ua))return'tiktok';
+ if(/google\./.test(r)||u==='google')return'google';if(/bing\.|yahoo\.|duckduckgo|yandex/.test(r))return'search';
+ if(!r)return'direct';try{if(new URL(r).host===location.host)return'direct'}catch(e){}return'other';
+}
+function trackVisit(){
+ if(!trackOn())return;let seen=false,first=true;
+ try{seen=sessionStorage.getItem('bt_vs')==='1';sessionStorage.setItem('bt_vs','1');first=localStorage.getItem('bt_vd')!==todayId();localStorage.setItem('bt_vd',todayId())}catch(e){}
+ if(seen)return;const f={visits:1,['src.'+srcOf()]:1,['dev.'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop')]:1};if(first)f.uniques=1;inc(f);
+}
+function trackProduct(id){if(!/^[A-Za-z0-9_-]{1,80}$/.test(id))return;const k='bt_pv_'+id;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}inc({['pv.'+id]:1})}
+const SRCN={google:'Google search',search:'Other search engines',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',tiktok:'TikTok',direct:'Typed or saved link',other:'Other websites'};
+function hbars(obj,names){const tot=Object.values(obj).reduce((a,n)=>a+(+n||0),0),L=Object.entries(obj).filter(([,n])=>+n>0).sort((a,b)=>b[1]-a[1]);
+ return L.length?L.map(([k,n])=>`<div class="hb"><span>${esc(names[k]||k)}</span><em>${n} · ${tot?Math.round(n/tot*100):0}%</em><i><b style="width:${tot?n/tot*100:0}%"></b></i></div>`).join(''):'<p class="mute" style="margin:6px 0">No data yet.</p>'}
+function aVisits(){
+ const days=S.vdays||30,end=new Date();end.setHours(0,0,0,0);const st=S.stats||[],list=[];
+ for(let i=days-1;i>=0;i--){const d=new Date(+end-i*864e5),id=ymd(d);list.push({id,d,s:st.find(x=>x.id===id)||{}})}
+ const sum=f=>list.reduce((a,x)=>a+(+f(x.s)||0),0),agg=key=>{const m={};list.forEach(x=>Object.entries(x.s[key]&&typeof x.s[key]==='object'?x.s[key]:{}).forEach(([k,n])=>m[k]=(m[k]||0)+(+n||0)));return m};
+ const visits=sum(s=>s.visits),uniq=sum(s=>s.uniques),pv=agg('pv'),src=agg('src'),dev=agg('dev'),pvT=Object.values(pv).reduce((a,n)=>a+n,0);
+ const from=+list[0].d,to=+end+864e5,ords=allOrders().filter(o=>o.at>=from&&o.at<to&&o.status!=='Cancelled'),bought={};ords.forEach(o=>(o.items||[]).forEach(i=>{bought[i.id]=(bought[i.id]||0)+(+i.qty||0)}));
+ const max=Math.max(1,...list.map(x=>+x.s.visits||0)),n=list.length,today=st.find(x=>x.id===todayId())||{};
+ const top=Object.entries(pv).sort((a,b)=>b[1]-a[1]).slice(0,10),sample=st.some(x=>x.sample);
+ let mine=false;try{mine=localStorage.getItem('bt_admin')==='1'}catch(e){}
+ return`<div class="ah"><h1>Visitors</h1><div class="step">${[7,30,90].map(d=>`<button data-act="vdays" data-id="${d}" class="${days===d?'on':''}">${d} days</button>`).join('')}</div></div>
+ ${sample?`<div class="samp-n">These are sample numbers so you can see how this page looks. Real visits from your shop are added on top. <button class="link" data-act="clearsample">Remove sample numbers</button></div>`:''}
+ <div class="cards"><div class="kpi"><span>Visits today</span><b>${+today.visits||0}</b></div><div class="kpi"><span>Visits (${days} days)</span><b>${visits}</b></div><div class="kpi"><span>Different people</span><b>${uniq}</b></div>
+  <div class="kpi"><span>Product views</span><b>${pvT}</b></div><div class="kpi"><span>People who ordered</span><b>${uniq?(ords.length/uniq*100).toFixed(1)+'%':'-'}</b><span style="font-size:13px">${pl(ords.length,'order')}</span></div></div>
+ <div class="box" style="margin-bottom:16px"><div class="box-h"><h2>Visits per day</h2><span class="mute" style="font-size:14px">Hover a bar to see the day</span></div><div style="padding:16px 18px">
+  ${visits?`<div class="chart"><div class="yl"><span>${max}</span><span>${Math.round(max/2)}</span><span>0</span></div><div class="bars">${list.map(x=>`<div style="height:${(+x.s.visits||0)/max*100}%" title="${x.d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}: ${+x.s.visits||0} visits, ${+x.s.uniques||0} people"></div>`).join('')}</div>
+  <div class="xl"><span>${list[0].d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span><span>${list[Math.floor(n/2)].d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span><span>Today</span></div></div>`:'<p class="mute">No visits yet. Share your shop link on WhatsApp and Instagram to get your first visitors.</p>'}</div></div>
+ <div class="two"><div class="box"><div class="box-h"><h2>Most viewed products</h2></div>${top.length?`<table class="stack"><thead><tr><th>Product</th><th class="n">Views</th><th class="n">Sold</th></tr></thead><tbody>${top.map(([id,v])=>{const p=S.prods.find(x=>x.id===id);return`<tr><td data-l="Product"><div class="pn">${p?thumb(p):'<div class="th">'+HANGER+'</div>'}<b>${esc(p?p.name:'Removed product')}</b></div></td><td class="n" data-l="Views">${v}</td><td class="n" data-l="Sold">${bought[id]||0}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty" style="background:none">No product views yet.</div>'}</div>
+ <div style="display:grid;gap:16px"><div class="box"><div class="box-h"><h2>Where visitors came from</h2></div><div style="padding:12px 18px">${hbars(src,SRCN)}</div></div>
+  <div class="box"><div class="box-h"><h2>Phone or computer</h2></div><div style="padding:12px 18px">${hbars(dev,{mobile:'Phone or tablet',desktop:'Computer'})}</div></div>
+  <div class="box"><div class="form" style="font-size:14px"><p style="margin:12px 0 6px"><b>Your own visits are not counted</b> while you are signed in as admin.</p>
+   ${window.APP_BACKEND?`<p class="mute" style="margin:0 0 10px">This device is ${mine?'<b>not counted</b>':'<b>counted</b>'} when it opens the shop.</p><button class="btn sm lite" data-act="trackme">${mine?'Count this device':'Stop counting this device'}</button>`:''}
+   ${((window.APP_CONFIG||{}).googleAnalyticsId)?`<p style="margin:12px 0 0">More detail: <a href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics</a></p>`:''}
+   <p class="hint" style="margin-top:10px">Tip: add <b>?utm_source=instagram</b> to links you post, so each visit is counted under the right place.</p></div></div></div></div>`;
+}
+
+/* ================= AI WRITER + SEO ================= */
+const scCls=n=>n>=80?'Delivered':n>=50?'Pending':'Cancelled';
+function seoChecks(p){
+ const d=String(p.desc||''),t=String(p.seoTitle||''),m=String(p.seoDesc||''),k=String(p.keywords||'').split(',').map(s=>s.trim()).filter(Boolean),ph=(thumbOf(p)?1:0)+mediaOf(p).filter(x=>x.id!==thumbOf(p)).length;
+ return[[!!thumbOf(p),'Thumbnail photo',15],[ph>=3,'At least 3 photos or videos',10],[d.length>=150,'Description of 150+ characters',20],[t.length>=30&&t.length<=65,'SEO title of 30 to 65 characters',15],
+  [m.length>=70&&m.length<=165,'Google description of 70 to 165 characters',15],[k.length>=3,'3 or more search keywords',10],[String(p.alt||'').length>=10,'Photo description (alt text)',10],[!!forOf(p),'Women, Men, Kids or Unisex chosen',5]];
+}
+const seoScore=p=>seoChecks(p).reduce((a,[ok,,w])=>a+(ok?w:0),0);
+function formDraft(){const v=s=>($(s)?.value||'').trim();return{name:v('#fName'),desc:v('#fDesc'),seoTitle:v('#fSeoT'),seoDesc:v('#fSeoD'),keywords:v('#fKw'),alt:v('#fAlt'),thumb:pThumb,media:pMedia,for:$('#fFor .on')?.dataset.v||'',price:+v('#fPrice')||0,sale:+v('#fSale')||0}}
+const siteBase=()=>{const u=String(S.set.siteUrl||(window.APP_CONFIG||{}).storeUrl||'').trim();return/^https?:\/\//.test(u)?u.replace(/\/?$/,'/'):''};
+function updSeo(){
+ if(!$('#pForm'))return;const d=formDraft(),sn=S.set.name||DEF.name,t=d.seoTitle||(d.name?d.name+' | '+sn:'Product name | '+sn),m=d.seoDesc||d.desc.slice(0,160)||'Your Google description will show here.';
+ const host=(siteBase()||'https://yourstore.pk/').replace(/^https?:\/\//,'').replace(/\/$/,'');
+ $('#gpU').textContent=host+' › '+(slug(d.name||'product'));$('#gpT').textContent=t.length>62?t.slice(0,60)+'…':t;$('#gpD').textContent=m.length>162?m.slice(0,158)+'…':m;
+ const cnt=(n,a,b)=>`${n} / ${b}${n&&(n<a||n>b)?' · aim for '+a+' to '+b:''}`;$('#cT').textContent=cnt(d.seoTitle.length,30,65);$('#cD').textContent=cnt(d.seoDesc.length,70,165);
+ const sc=seoScore(d),el=$('#seoScore');el.className='pill '+scCls(sc);el.textContent='Score '+sc+'/100';
+ $('#seoList').innerHTML=seoChecks(d).map(([ok,t])=>`<div><i class="${ok?'y':''}">${ok?'✓':''}</i>${t}</div>`).join('');
+}
+let aiPrev=null,aiBusy=false;
+async function aiAsk(prompt){
+ if(window.APP_AI)return window.APP_AI(prompt);
+ const CC=window.claude,sm=CC?await CC.use('sample'):null;if(!sm)throw{code:'unavailable'};
+ return sm.json(prompt,{modelTier:'default',cache:false});
+}
+async function aiWrite(){
+ if(aiBusy||!$('#pForm'))return;const d=formDraft(),msg=$('#aiMsg'),btn=$('#aiBtn'),cat=catById($('#fCat').value);
+ if(!d.name||!cat){msg.className='aimsg bad';msg.textContent='First add the product name and choose a category.';return}
+ const [z,c]=formLists(),sn=S.set.name||DEF.name,m=cat.parent?catById(cat.parent):null;
+ const facts=['Name: '+d.name,'Category: '+(m?m.name+' / ':'')+cat.name,d.for?'For: '+d.for:'',d.price?'Price: Rs '+d.price.toLocaleString('en-PK')+(d.sale&&d.sale<d.price?' (on sale for Rs '+d.sale.toLocaleString('en-PK')+')':''):'',
+  z.length?'Sizes: '+z.join(', '):'',c.length?'Colours: '+c.join(', '):'',d.desc?"Owner's notes: "+d.desc.slice(0,1500):''].filter(Boolean).map(x=>'- '+x).join('\n');
+ const prompt=`You write product copy and search-engine text for "${sn}", a small online clothing and accessories shop in Pakistan. Shoppers are in Pakistan and pay cash on delivery or by Easypaisa.
+
+Product facts. Use ONLY these facts. Do not invent fabric, material, brand, measurements, embroidery details, stones, warranty or delivery times that are not given here:
+${facts}
+
+Write:
+1. "description": 2 short paragraphs, 80 to 140 words in total, in warm, simple English for the product page. If the owner's notes give details, keep all of them. Suggest occasions (wedding, mehndi, Eid, party, office, daily wear) only where they fit this kind of product. No emojis, no ALL CAPS, no exaggerated claims.
+2. "seoTitle": 45 to 60 characters, with the product type and colour if known, ending with " | ${sn}" if it fits.
+3. "seoDescription": 130 to 155 characters for Google results. Mention the price in Rs if given and "Cash on delivery across Pakistan".
+4. "keywords": 6 to 8 search phrases Pakistani shoppers type into Google for this product, mixing English and Roman Urdu where natural, for example "pink maxi dress price in Pakistan".
+5. "altText": one plain sentence, under 120 characters, describing the product for people who cannot see the photo.
+
+Reply with only this JSON: {"description":"...","seoTitle":"...","seoDescription":"...","keywords":["..."],"altText":"..."}`;
+ aiBusy=true;btn.disabled=true;btn.textContent='Writing…';msg.className='aimsg';msg.innerHTML='<span class="dots">AI is writing</span>';
+ try{
+  const r=await aiAsk(prompt);if(!r||typeof r!=='object'||!r.description)throw{code:'invalid_json'};
+  if(!$('#pForm'))return;
+  aiPrev={fDesc:$('#fDesc').value,fSeoT:$('#fSeoT').value,fSeoD:$('#fSeoD').value,fKw:$('#fKw').value,fAlt:$('#fAlt').value};
+  const put=(id,v)=>{const el=$('#'+id);if(el&&v){el.value=String(v);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}};
+  put('fDesc',String(r.description).slice(0,2000));put('fSeoT',String(r.seoTitle||'').slice(0,80));put('fSeoD',String(r.seoDescription||'').slice(0,200));
+  put('fKw',(Array.isArray(r.keywords)?r.keywords:String(r.keywords||'').split(',')).map(x=>String(x).trim()).filter(Boolean).slice(0,10).join(', '));put('fAlt',String(r.altText||'').slice(0,160));
+  updSeo();msg.className='aimsg ok';msg.innerHTML='Done. Read it once, fix anything that is not right, then tap <b>Save product</b>. <button type="button" class="link" data-act="aiundo">Undo</button>';
+ }catch(e){
+  if(!$('#pForm'))return;const c=e&&e.code;msg.className='aimsg bad';
+  msg.textContent=c==='no_key'?'Add your free Gemini key in Settings › AI writer first.':c==='bad_key'?'Google did not accept the AI key. Check it in Settings › AI writer.':c==='rate_limited'?'The AI limit is reached for now. Try again in a minute.':c==='not_granted'||c==='sampling_disabled'?'AI was not allowed here. Allow it when asked, then try again.':c==='unavailable'?'AI is not available here.':'AI could not write this time. Please try again.';
+ }finally{aiBusy=false;const b=$('#aiBtn');if(b){b.disabled=false;b.textContent='✨ Write with AI'}}
+}
+function aSeo(){
+ const L0=[...S.prods].map(p=>({p,sc:seoScore(p),miss:seoChecks(p).filter(x=>!x[0]).map(x=>x[1])})).sort((a,b)=>a.sc-b.sc),SF=(S.seof||{}).show||'';
+ const L=SF==='work'?L0.filter(x=>x.sc<80):SF==='ready'?L0.filter(x=>x.sc>=80):L0;
+ const avg=L0.length?Math.round(L0.reduce((a,x)=>a+x.sc,0)/L0.length):0,base=siteBase();
+ return`<div class="ah"><h1>SEO</h1></div>
+ <div class="cards"><div class="kpi"><span>Average SEO score</span><b>${L0.length?avg+'/100':'-'}</b></div><div class="kpi"><span>Ready for Google (80+)</span><b>${L0.filter(x=>x.sc>=80).length}</b></div><div class="kpi"><span>Need work</span><b>${L0.filter(x=>x.sc<80).length}</b></div></div>
+ <div class="two"><div class="box"><div class="box-h"><h2>Products, weakest first</h2>${fsel('seof.show','Show',[['','All products'],['work','Need work'],['ready','Ready (80+)']])}</div>${L.length?`<table class="stack"><thead><tr><th>Product</th><th>Score</th><th>Missing</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td data-l="Product"><div class="pn">${thumb(x.p)}<div><b>${esc(x.p.name)}</b></div></div></td><td data-l="Score"><span class="pill ${scCls(x.sc)}">${x.sc}</span></td><td data-l="Missing" style="font-size:14px">${x.miss.length?esc(x.miss.slice(0,2).join(', '))+(x.miss.length>2?' +'+(x.miss.length-2):''):'<span style="color:var(--ok)">Nothing</span>'}</td><td class="n"><button class="btn sm ${x.sc<80?'dark':'lite'}" data-act="pedit" data-id="${esc(x.p.id)}">${x.sc<80?'Improve':'Edit'}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty" style="background:none">Add products first.</div>'}</div>
+ <div style="display:grid;gap:16px"><div class="box"><div class="box-h"><h2>How it works</h2></div><div class="form" style="font-size:15px">
+  <p style="margin:10px 0 6px">1. Open a product and tap <b>✨ Write with AI</b>. It writes the description, Google title, Google description, keywords and photo description.</p>
+  <p style="margin:6px 0">2. Read it, fix anything wrong, tap <b>Save product</b>.</p>
+  <p style="margin:6px 0">3. Your shop puts it all where Google reads it: each product gets its own page title, description and product data (price, stock and star rating) on its own link.</p></div></div>
+ <div class="box"><div class="box-h"><h2>Tell Google about your shop</h2></div><div class="form" style="font-size:15px">
+  ${base?`<p style="margin:10px 0">Download these two files, upload them to your <b>store</b> GitHub repository next to index.html, then add <b>${esc(base)}sitemap.xml</b> in Google Search Console. Download a new sitemap after adding products.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm dark" data-act="sitemap">Download sitemap.xml</button><button class="btn sm lite" data-act="robots">Download robots.txt</button></div>`:'<p style="margin:10px 0">Add your website address in <b>Settings › Website and Google</b> first.</p>'}
+  <p class="hint">Google Search Console: search.google.com/search-console</p></div></div></div></div>`;
+}
+const xesc=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+function sitemapXml(){
+ const b=siteBase(),day=ymd(new Date()),u=[[b,'1.0']];
+ mains().forEach(m=>{u.push([b+'?c='+encodeURIComponent(m.id),'0.8']);subsOf(m.id).forEach(s=>u.push([b+'?c='+encodeURIComponent(s.id),'0.6']))});
+ live().forEach(p=>u.push([b+'?p='+encodeURIComponent(p.slug||p.id),'0.7']));
+ return'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(([l,pr])=>`  <url><loc>${xesc(l)}</loc><lastmod>${day}</lastmod><priority>${pr}</priority></url>`).join('\n')+'\n</urlset>\n';
+}
+const robotsTxt=()=>'User-agent: *\nAllow: /\n\nSitemap: '+siteBase()+'sitemap.xml\n';
+async function dlText(name,text){if(!siteBase())return toast('Add your website address in Settings first.');if(!S.dl)return toast('Downloads are not available here.');try{await S.dl.save({filename:name,data:text})}catch(e){if(!(e&&e.code==='declined'))toast('Could not download the file.')}}
+
+/* store: page titles, Google descriptions, product data, links */
+const absUrl=u=>{try{return new URL(u,location.href).href}catch(e){return''}};
+function setMeta(sel,attr,key,val){let el=document.head.querySelector(sel);if(!val){if(el)el.remove();return}if(!el){el=document.createElement('meta');el.setAttribute(attr,key);document.head.appendChild(el)}el.setAttribute('content',val)}
+function setLd(obj){let el=document.getElementById('ld');if(!obj){if(el)el.remove();return}if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ld';document.head.appendChild(el)}el.textContent=JSON.stringify(obj).replace(/</g,'\\u003c')}
+const pageUrl=q=>{const b=siteBase();return b?b+(q||''):''};
+function syncUrl(q){if(!window.APP_BACKEND)return;try{const want=location.pathname+(q||'');if(location.pathname+location.search!==want)history.replaceState(null,'',want)}catch(e){}}
+function seoPage(){
+ if(S.mode!=='store')return;const sn=S.set.name||DEF.name;let title=sn+(S.set.tagline?' – '+S.set.tagline:''),desc=S.set.tagline||DEF.tagline,img='',q='',ld=null;
+ const p=S.viewP?S.prods.find(x=>x.id===S.viewP):null;
+ if(p){const r=rating(p.id),im=imgs(p).map(i=>absUrl(blob(i))).filter(Boolean);q='?p='+encodeURIComponent(p.slug||p.id);
+  title=p.seoTitle||(p.name+' | '+sn);desc=p.seoDesc||String(p.desc||'').slice(0,160)||p.name;img=im[0]||'';
+  ld={'@context':'https://schema.org','@type':'Product',name:p.name,description:String(p.desc||p.seoDesc||p.name).slice(0,5000),sku:p.id,category:catPathF(p),image:im.length?im:undefined,brand:{'@type':'Brand',name:sn},
+   offers:{'@type':'Offer',price:String(price(p)),priceCurrency:'PKR',availability:(+p.stock||0)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:pageUrl(q)||undefined},
+   aggregateRating:r.n?{'@type':'AggregateRating',ratingValue:r.avg.toFixed(1),reviewCount:r.n}:undefined};}
+ else if(S.sv==='cat'){const m=catById(S.sub)||catById(S.cat);if(m){q='?c='+encodeURIComponent(m.id);title=(S.gender?S.gender+' ':'')+m.name+' | '+sn;desc=`Shop ${m.name.toLowerCase()} at ${sn}. Cash on delivery and Easypaisa, delivered across Pakistan.`}
+  else if(S.newOnly){title='New arrivals | '+sn}else if(S.gender){title=S.gender+' | '+sn}else if(S.q){title='Search: '+S.q+' | '+sn}else title='All products | '+sn;}
+ else if(S.sv==='home'){ld={'@context':'https://schema.org','@type':'Store',name:sn,description:desc,url:pageUrl('')||undefined,paymentAccepted:'Cash, Easypaisa',currenciesAccepted:'PKR',areaServed:'PK'}}
+ document.title=title;setMeta('meta[name="description"]','name','description',desc);
+ setMeta('meta[property="og:title"]','property','og:title',title);setMeta('meta[property="og:description"]','property','og:description',desc);setMeta('meta[property="og:image"]','property','og:image',img);
+ let cn=document.head.querySelector('link[rel="canonical"]');const cu=pageUrl(q);if(cu){if(!cn){cn=document.createElement('link');cn.rel='canonical';document.head.appendChild(cn)}cn.href=cu}else if(cn)cn.remove();
+ setLd(ld);if(S.sv==='home'||S.sv==='cat'||p)syncUrl(q);
+}
+function routeFromUrl(){
+ let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+ const pq=q.get('p'),cq=q.get('c');
+ if(pq){const p=S.prods.find(x=>x.slug===pq||x.id===pq);if(p){openProduct(p.id);return}}
+ if(cq&&catById(cq)){const c=catById(cq);go('cat',c.parent?{cat:c.parent,sub:c.id,q:''}:{cat:c.id,sub:'',q:''})}
+}
+
+/* ================= ROUTING + EVENTS ================= */
+function setMode(m){$('#gate').classList.add('hide');$('#side').classList.remove('open');if(m==='admin'&&S.mode!=='admin')S.ap='dash';S.mode=S.admin&&m==='admin'?'admin':'store';if(m==='admin'&&!S.admin&&location.hash==='#admin')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(S.mode==='admin')S.aAnim=true;$('#store').classList.toggle('hide',S.mode!=='store');$('#admin').classList.toggle('hide',S.mode!=='admin');render();scrollTo(0,0)}
+function render(){if(S.mode==='admin')renderAdmin();else renderStore()}
+const go=(sv,extra={})=>{Object.assign(S,{sv,newOnly:false,gender:'',f:{}},extra);closeD();renderStore();scrollTo(0,0)};
+addEventListener('hashchange',()=>setMode(location.hash==='#admin'?'admin':'store'));
+const A={
+ close:()=>closeD(),gpage:g=>go('cat',{cat:'',sub:'',q:'',gender:g}),gcat:id=>go('cat',{cat:id,sub:'',q:'',gender:S.gender}),gsel:g=>go('cat',{cat:S.cat,sub:S.sub,q:S.q,newOnly:S.newOnly,gender:g}),newin:()=>go('cat',{cat:'',sub:'',q:'',newOnly:true}),home:()=>go('home',{cat:'',sub:'',q:''}),all:()=>go('cat',{cat:'',sub:'',q:''}),
+ cat:id=>go('cat',{cat:id,sub:'',q:''}),sub:id=>{const c=catById(id);go('cat',{cat:id?(c?.parent||S.cat):S.cat,sub:id,q:'',gender:S.sv==='cat'?S.gender:''})},
+ prod:id=>openProduct(id),
+ pcol:(_,t)=>{const p=curP();if(!p)return;PV.color=t.dataset.v;if(vStock(p,PV.size,PV.color)<=0){const s=szs(p).find(s=>vStock(p,s,PV.color)>0);if(s)PV.size=s}$('#popts').innerHTML=optHtml(p)},
+ psz:(_,t)=>{const p=curP();if(!p)return;PV.size=t.dataset.v;$('#popts').innerHTML=optHtml(p)},
+ gal:(i,t)=>{const x=PV.g[+i];if(!x)return;$('#galMain').innerHTML=galMain(x);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},
+ add:id=>addToBag(id),cart:()=>openBag(),menu:()=>openMenu(),myOrders:()=>myOrders(),
+ search:()=>{const b=$('#sbar');b.classList.toggle('hide');if(!b.classList.contains('hide'))$('#q').focus()},
+ qty:(k,t)=>{const i=S.cart.find(x=>x.key===k),p=S.prods.find(x=>x.id===i?.id);if(!i)return;if(!p)return;const mx=vStock(p,i.size,i.color);if(+t.dataset.d>0&&i.qty>=mx)toast('Only '+mx+' available in this option.');i.qty=Math.max(1,Math.min(i.qty+(+t.dataset.d),Math.max(1,mx)));saveCart();renderChrome();openBag()},
+ rm:k=>{S.cart=S.cart.filter(x=>x.key!==k);saveCart();renderChrome();openBag()},
+ checkout:()=>go('checkout'),
+ goAdmin:()=>{location.hash='admin';setMode('admin')},goStore:()=>{location.hash='';setMode('store')},
+ amenu:()=>{const s=$('#side'),o=!s.classList.contains('open');s.classList.toggle('open',o);s.querySelector('[data-act=amenu]')?.setAttribute('aria-expanded',o)},
+ ap:id=>{$('#side').classList.remove('open');S.ap=id;S.dirty=false;S.aAnim=true;closeD();renderAdmin();scrollTo(0,0)},of:id=>{S.of=id;renderAdmin()},order:k=>openOrder(k),
+ ost:async(k,t)=>{await setStatus(k,t.dataset.v);openOrder(k)},
+ opaid:async k=>{const o=await changeOrder(k,o=>{o.paid=!o.paid});if(o){toast(o.paid?'Marked as paid':'Marked as not paid');openOrder(k)}},
+ odel:async(k,t)=>{if(!armed(t))return;await changeOrder(k,(o,all)=>all.filter(x=>x.id!==o.id));closeD();toast('Order deleted')},
+ pedit:id=>openProdForm(id),toggle:(_,t)=>{t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'))},
+ thrm:()=>{pThumb='';$('#pThumb').innerHTML=thumbHtml()},
+ mrm:i=>{pMedia.splice(+i,1);$('#pMedia').innerHTML=mediaHtml()},
+ mmv:(i,t)=>{i=+i;const j=i+(+t.dataset.d);if(j<0||j>=pMedia.length)return;[pMedia[i],pMedia[j]]=[pMedia[j],pMedia[i]];$('#pMedia').innerHTML=mediaHtml()},
+ preset:()=>{const n=S.prods.length,sm=S.prods.filter(p=>String(p.id).startsWith('sample-')).length;if(!n)return;
+  openD(`${dh('Delete products')}<form id="resetForm" novalidate style="display:contents"><div class="db">
+   <p style="margin-top:0">This deletes <b>all ${pl(n,'product')}</b> from your store at once. It cannot be undone.</p>
+   <p class="mute" style="font-size:14px">Your categories, orders, reviews and settings stay as they are. Photos and videos already uploaded are kept, so old orders still show them.</p>
+   ${sm?`<div class="rform" style="margin:14px 0"><b style="font-weight:500">Only want to remove the sample products?</b><div class="mute" style="font-size:14px;margin:4px 0 10px">Deletes the ${pl(sm,'sample product')} and keeps everything you added yourself.</div><button type="button" class="btn sm" data-act="pdelSample">Delete ${pl(sm,'sample product')} only</button></div>`:''}
+   <label for="rsConf">To delete everything, type DELETE</label><input id="rsConf" autocomplete="off" placeholder="DELETE"><p class="err" id="rsErr"></p></div>
+   <div class="df"><button class="btn dark" id="rsGo" style="background:var(--sale);border-color:var(--sale)">Delete all ${pl(n,'product')}</button></div></form>`,{mid:true,narrow:true})},
+ pdelSample:(_,t)=>bulkDel(S.prods.filter(p=>String(p.id).startsWith('sample-')).map(p=>p.id),t),
+ aiwrite:()=>aiWrite(),aiundo:()=>{if(!aiPrev)return;for(const[k,v]of Object.entries(aiPrev)){const el=$('#'+k);if(el)el.value=v}aiPrev=null;$('#aiMsg').textContent='Restored what you had before.';updSeo()},
+ vdays:d=>{S.vdays=+d;S.aAnim=true;renderAdmin()},
+ trackme:()=>{try{if(localStorage.getItem('bt_admin')==='1')localStorage.removeItem('bt_admin');else localStorage.setItem('bt_admin','1')}catch(e){}renderAdmin()},
+ clearsample:async(_,t)=>{if(!armed(t))return;const L=(S.stats||[]).filter(x=>x.sample);for(const x of L){try{await S.db.doc('stats/'+x.id).delete()}catch(e){}}toast('Sample numbers removed')},
+ sitemap:()=>dlText('sitemap.xml',sitemapXml()),robots:()=>dlText('robots.txt',robotsTxt()),
+ filters:()=>openFilters(),
+ fset:(_,t)=>{S.f=S.f||{};const k=t.dataset.k,v=t.dataset.v;if(k==='rating')S.f.rating=+v;else S.f[k]=S.f[k]===v?'':v;if(k==='price'){S.f.min='';S.f.max=''}refreshF(true)},
+ ftog:(_,t)=>{S.f=S.f||{};const k=t.dataset.k,v=t.dataset.v,a=S.f[k]||[];S.f[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];refreshF(true)},
+ fclear:()=>{S.f={};refreshF(true)},
+ frm:key=>{const i=key.indexOf(':'),k=key.slice(0,i),v=key.slice(i+1);S.f=S.f||{};if(k==='sizes'||k==='colors')S.f[k]=(S.f[k]||[]).filter(x=>x!==v);else if(k==='minmax'){S.f.min='';S.f.max=''}else S.f[k]=k==='rating'?0:'';refreshF(false)},
+ aclear:o=>{S[o]={};if(o==='pfl'){S.pcat='';S.pfor='';S.pq=''}if(o==='rfl')S.rq='';renderAdmin()},
+ seedcats:async(_,t)=>{if(mains().length)return;t.disabled=true;t.textContent='Adding…';
+  const L=[['jewellery','Jewellery',['Rings','Earrings','Necklaces','Bracelets & Bangles']],['watches','Watches',["Men's Watches","Women's Watches",'Smart Watches']],['dresses','Dresses',['Casual','Formal','Party Wear','Lawn Suits','Kurtis']],['shoes','Shoes',['Heels','Flats','Sneakers','Sandals','Khussa']],['undergarments','Undergarments',['Bras','Panties','Nightwear','Shapewear']]];
+  try{for(let i=0;i<L.length;i++){const[id,name,subs]=L[i];await S.db.doc('categories/'+id).set({name,parent:'',order:i+1});for(let j=0;j<subs.length;j++)await S.db.doc('categories/'+id+'-'+slug(subs[j])).set({name:subs[j],parent:id,order:j+1})}toast('Starter categories added')}catch(e){t.disabled=false;t.textContent='Add starter categories';toast('Could not add categories.')}},
+ fillv:()=>{const n=$('#fillN').value;document.querySelectorAll('.vin').forEach(x=>{x.value=n;pV[x.dataset.k]=n});updTot()},
+ pdel:async(id,t)=>{if(!armed(t))return;try{await S.db.doc('products/'+id).delete();closeD();toast('Product deleted')}catch(e){toast('Could not delete.')}},
+ fsel:(_,t)=>{t.parentElement.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-checked',b===t)})},
+ pnew:async id=>{const p=S.prods.find(x=>x.id===id);if(!p)return;try{await S.db.doc('products/'+id).update({newArrival:!isNew(p)});toast(isNew(p)?'Removed from New arrivals':'Added to New arrivals')}catch(e){toast('Could not save.')}},
+ pvis:async id=>{const p=S.prods.find(x=>x.id===id);if(!p)return;try{await S.db.doc('products/'+id).update({active:p.active===false});toast(p.active===false?'Now showing in shop':'Hidden from shop')}catch(e){toast('Could not save.')}},
+ selcat:id=>{S.selCat=id;renderAdmin()},cmove:(id,t)=>moveCat(id,+t.dataset.d),cdel:(id,t)=>delCat(id,t),
+ cren:id=>{const c=catById(id);if(!c)return;openD(`${dh('Rename type')}<form id="renSub" data-id="${esc(id)}" novalidate style="display:contents"><div class="db"><label for="rsName" style="margin-top:0">Name</label><input id="rsName" value="${esc(c.name)}"></div><div class="df"><button class="btn dark">Save</button></div></form>`,{mid:true,narrow:true})},
+ catimgrm:async()=>{try{await S.db.doc('categories/'+S.selCat).update({img:''})}catch(e){toast('Could not save.')}},
+ herorm:async()=>{if(await saveSet({heroImg:''}))toast('Banner photo removed')},
+ pick:(k,t)=>{const w=$('#pick');w.dataset.v=k;w.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i<+k))},
+ toRev:()=>$('#revs')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),
+ revdel:async(key,t)=>{if(!armed(t))return;const i=key.indexOf('|'),uid=key.slice(0,i),pid=key.slice(i+1);
+  try{const ref=S.db.doc('reviews/'+uid),snap=await ref.get();if(snap.exists){const r={...(snap.data().r||{})};delete r[pid];await ref.set({r})}toast('Review removed')}catch(e){toast('Could not remove the review.')}},
+ csv:async()=>{if(!S.dl)return toast('Downloads are not available here.');
+  try{await S.dl.save({filename:'report-'+ymd(new Date())+'.csv',data:csvOf(calc())})}catch(e){if(e&&e.code!=='declined')toast('Could not download the file.')}},
+ pdf:async(_,t)=>{if(!S.dl)return toast('Downloads are not available here.');const tx=t.textContent;t.disabled=true;t.textContent='Preparing PDF…';
+  try{const data=await makePdf(calc());await S.dl.save({filename:'report-'+ymd(new Date())+'.pdf',data})}
+  catch(e){if(!(e&&e.code==='declined'))toast(e&&e.type==='error'?'Could not load the PDF tool. Try the Excel (CSV) download.':'Could not create the PDF.')}
+  t.disabled=false;t.textContent=tx}
+};
+document.addEventListener('click',e=>{const sd=$('#side');if(sd.classList.contains('open')&&!sd.contains(e.target)){sd.classList.remove('open');sd.querySelector('[data-act=amenu]')?.setAttribute('aria-expanded','false')}if(e.target.id==='scrim'){closeD();return}const t=e.target.closest('[data-act]');if(!t)return;const fn=A[t.dataset.act];if(fn){e.preventDefault();fn(t.dataset.id,t)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#scrim').classList.contains('hide'))closeD();else $('#side').classList.remove('open')});
+document.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id,v=s=>$(s).value.trim();
+ if(id==='coForm')placeOrder();
+ if(id==='resetForm'){if(v('#rsConf').toUpperCase()!=='DELETE'){$('#rsErr').textContent='Type DELETE in the box to confirm.';return}bulkDel(S.prods.map(p=>p.id),$('#rsGo'))}
+ if(id==='revForm')saveReview(e.target);
+ if(id==='pForm')saveProd();
+ if(id==='addMain'){await addCat(v('#newMain'),'')}
+ if(id==='addSub'){await addCat(v('#newSub'),S.selCat)}
+ if(id==='renMain'){const n=v('#mName');if(n)try{await S.db.doc('categories/'+S.selCat).update({name:n});toast('Saved')}catch(err){toast('Could not save.')}}
+ if(id==='renSub'){const n=v('#rsName');if(n)try{await S.db.doc('categories/'+e.target.dataset.id).update({name:n});closeD();toast('Saved')}catch(err){toast('Could not save.')}}
+ if(id==='setForm'){const d={name:v('#sName')||DEF.name,tagline:v('#sTag'),ann:v('#sAnn'),siteUrl:v('#sUrl'),heroTitle:v('#sHT'),heroText:v('#sHX'),epNumber:v('#sEp'),epTitle:v('#sEpT'),fee:Math.max(0,+v('#sFee')||0),freeOver:Math.max(0,+v('#sFree')||0),whatsapp:v('#sWa')};
+  if(window.APP_AI_SAVE&&$('#aiKey')){const k=$('#aiKey').value.trim(),m=$('#aiModel').value.trim();try{await window.APP_AI_SAVE({key:k,model:m})}catch(err){toast('Could not save the AI key.')}}
+  if(await saveSet(d)){S.dirty=false;toast('Settings saved')}}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.name==='pay')$('#epBox').classList.toggle('hide',t.value!=='easypaisa');
+ if(t.id==='sort'){S.sort=t.value;renderStore()}
+ if(t.id==='pcat'){S.pcat=t.value;renderAdmin()}
+ if(t.dataset&&t.dataset.f){const[o,k]=t.dataset.f.split('.');S[o]={...(S[o]||{}),[k]:t.value};renderAdmin()}
+ if(t.dataset&&t.dataset.fk){S.f=S.f||{};S.f[t.dataset.fk]=t.checked;refreshF(false)}
+ if(t.id==='pfor'){S.pfor=t.value;renderAdmin()}
+ if(t.id==='rp'){S.rp=t.value;S.aAnim=true;renderAdmin()}
+ if(t.id==='rFrom'||t.id==='rTo'){S[t.id]=t.value;S.aAnim=true;renderAdmin()}
+ if(t.id==='mediaIn'&&t.files.length){const fs=[...t.files];t.value='';uploadMedia(fs)}
+ if(t.id==='thumbIn'&&t.files[0]){const box=$('#pThumb');box.innerHTML='<div class="ph"><div class="noimg" style="font-size:11px;text-transform:none;letter-spacing:0">Uploading…</div></div>';const id=await upOne(t.files[0]);if(id)pThumb=id;const b2=$('#pThumb');if(b2)b2.innerHTML=thumbHtml()}
+ if(t.id==='catImgIn'&&t.files[0]){const id=await upOne(t.files[0]);if(id)try{await S.db.doc('categories/'+S.selCat).update({img:id});toast('Tile photo saved')}catch(err){toast('Could not save.')}}
+ if(t.id==='heroIn'&&t.files[0]){const id=await upOne(t.files[0]);if(id&&await saveSet({heroImg:id}))toast('Banner photo saved')}
+});
+let qT,vT;document.addEventListener('input',e=>{const t=e.target;
+ if(t.closest&&t.closest('#pForm')&&/^(fName|fDesc|fSeoT|fSeoD|fKw|fAlt|fPrice|fSale)$/.test(t.id))updSeo();
+ if(t.closest('#setForm'))S.dirty=true;
+ if(t.id==='q'){clearTimeout(qT);qT=setTimeout(()=>{S.q=t.value.trim();S.sv=S.q?'cat':(S.sv==='cat'&&!S.cat?'home':S.sv);S.cat=S.q?'':S.cat;S.sub='';renderStore()},200)}
+ if(t.classList.contains('vin')){pV[t.dataset.k]=t.value;updTot()}
+ if(t.id==='fStock')pV['|']=t.value;
+ if(t.id==='fSizes'||t.id==='fColors'){clearTimeout(vT);vT=setTimeout(()=>{const[z,c]=formLists(),box=$('#pStock');if(box)box.innerHTML=stockHtml(z,c)},450)}
+ if(t.id==='fMin'||t.id==='fMax'){S.f=S.f||{};S.f[t.id==='fMin'?'min':'max']=t.value.replace(/\D/g,'');if(S.f.min||S.f.max)S.f.price='';clearTimeout(qT);qT=setTimeout(()=>{renderStore();fCount();$('#fdraw')?.querySelectorAll('[data-k=price]').forEach(b=>b.classList.toggle('on',false))},300)}
+ if(t.id==='oq'||t.id==='pq'||t.id==='rq'){S[t.id]=t.value;const pos=t.selectionStart;renderAdmin();const n=$('#'+t.id);n.focus();n.setSelectionRange(pos,pos)}
+});
+
+/* ================= DATA ================= */
+render();
+(async()=>{
+ const note=m=>{const n=$('#note');n.textContent=m;n.classList.toggle('hide',!m)};
+ const timer=setTimeout(()=>note('The shop is taking a while to load. What you see may be out of date.'),10000);
+ const C=window.APP_BACKEND;
+ const db=C?await C.use('db'):null;S.db=db;
+ if(!db){clearTimeout(timer);S.loaded=true;note('Could not connect to the store. Please check your internet connection and reload.');setMode('store');return}
+ const user=await C.use('user');
+ try{S.uid=user?await user.id():null}catch(e){}
+ try{S.admin=user?!!(await user.canEdit()):false}catch(e){}
+ try{S.assets=S.admin?await C.use('assets'):null}catch(e){}
+ try{S.dl=S.admin?await C.use('downloads'):null}catch(e){}
+ const done=s=>{if(!s.metadata.fromCache){clearTimeout(timer);note('')}S.loaded=true;
+  const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&$('#av').contains(ae);
+  if(S.mode==='store'&&S.sv==='checkout'&&$('#coForm'))renderChrome();
+  else if(S.mode==='admin'&&(typing||(S.ap==='settings'&&S.dirty)))renderSide();
+  else render();
+  if(S.mode==='admin'&&!$('#scrim').classList.contains('hide')){const st=$('#drawer [data-act=ost]');if(st)openOrder(st.dataset.id)}};
+ const fail=()=>{clearTimeout(timer);S.loaded=true;render()};
+ db.doc('store/settings').onSnapshot(s=>{S.set={...DEF,...(s.exists?s.data():{})};done(s)},fail);
+ db.collection('categories').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));done(s)},fail);
+ db.collection('products').onSnapshot(s=>{S.prods=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(!S.routed&&!s.metadata.fromCache&&S.mode==='store'){S.routed=true;setTimeout(routeFromUrl,0)}
+  if(!s.metadata.fromCache){const keep=S.cart.filter(i=>S.prods.some(p=>p.id===i.id));if(keep.length!==S.cart.length){S.cart=keep;saveCart()}}
+  done(s)},fail);
+ db.collection('reviews').onSnapshot(s=>{S.revDocs=s.docs.map(d=>({uid:d.id,...d.data()}));
+  if(S.mode==='admin'&&S.ap==='reviews')renderAdmin();
+  const rv=$('#revs'),ae=document.activeElement;if(rv&&!(ae&&rv.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))){const pid=rv.dataset.pid;rv.outerHTML=revHtml(pid);const rl=$('#rline');if(rl)rl.outerHTML=rateLine(pid)}
+  done(s)},()=>{});
+ if(S.admin)db.collection('stats').onSnapshot(s=>{S.stats=s.docs.map(d=>({id:d.id,...d.data()}));done(s)},()=>{});
+ else setTimeout(trackVisit,800);
+ if(S.admin){db.collection('orders').onSnapshot(s=>{S.orders=s.docs.map(d=>({...d.data(),_k:d.id}));done(s)},fail);if(location.hash==='#admin')setMode('admin')}
+ if(!S.admin&&!$('#gate').classList.contains('hide'))setMode('store');
+})();
+}
+</script>
+</body>
+</html>
